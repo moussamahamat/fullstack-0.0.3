@@ -1,0 +1,25 @@
+medical-frontend@0.0.0 dev
+
+  VITE v7.1.4  ready in 251 ms
+
+  ➜  Local:   http://localhost:5000/
+  ➜  Network: http://172.31.68.34:5000/
+  ➜  press h + enter to show help
+Error: Cannot apply unknown utility class `px-4`. Are you using CSS modules or similar and missing `@reference`? https://tailwindcss.com/docs/functions-and-directives#reference-directive
+    at onInvalidCandidate (/home/runner/workspace/node_modules/tailwindcss/dist/lib.js:18:1332)
+    at ge (/home/runner/workspace/node_modules/tailwindcss/dist/lib.js:13:29871)
+    at /home/runner/workspace/node_modules/tailwindcss/dist/lib.js:18:373
+    at L (/home/runner/workspace/node_modules/tailwindcss/dist/lib.js:3:1656)
+    at je (/home/runner/workspace/node_modules/tailwindcss/dist/lib.js:18:172)
+    at yi (/home/runner/workspace/node_modules/tailwindcss/dist/lib.js:35:780)
+    at async bi (/home/runner/workspace/node_modules/tailwindcss/dist/lib.js:35:1123)
+    at async _r (/home/runner/workspace/node_modules/@tailwindcss/node/dist/index.js:10:3384)
+    at async W (/home/runner/workspace/node_modules/@tailwindcss/postcss/dist/index.js:10:4048)
+    at async Object.Once (/home/runner/workspace/node_modules/@tailwindcss/postcss/dist/index.js:10:4318)
+    at async LazyResult.runAsync (/home/runner/workspace/node_modules/postcss/lib/lazy-result.js:293:11)
+    at async runPostCSS (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/dep-C6pp_iVS.js:32478:19)
+    at async compilePostCSS (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/dep-C6pp_iVS.js:32458:17)
+    at async compileCSS (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/dep-C6pp_iVS.js:32389:26)
+    at async TransformPluginContext.handler (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/dep-C6pp_iVS.js:31919:54)
+    at async EnvironmentPluginContainer.transform (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/dep-C6pp_iVS.js:31320:14)
+    at async loadAndTransform (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/dep-C6pp_iVS.js:26407:26)

@@ -1,0 +1,48 @@
+ServiceTypeCreate.jsx:137 Uncaught TypeError: departments.filter is not a function
+    at ServiceTypeCreate.jsx:137:24
+    at updateMemo (react-dom_client.js?v=5a94df69:5070:21)
+    at Object.useMemo (react-dom_client.js?v=5a94df69:16763:20)
+    at exports.useMemo (chunk-7HQUOLNA.js?v=5a94df69:918:36)
+    at ServiceTypeCreate (ServiceTypeCreate.jsx:134:31)
+    at Object.react_stack_bottom_frame (react-dom_client.js?v=5a94df69:17424:20)
+    at renderWithHooks (react-dom_client.js?v=5a94df69:4206:24)
+    at updateFunctionComponent (react-dom_client.js?v=5a94df69:6619:21)
+    at beginWork (react-dom_client.js?v=5a94df69:7654:20)
+    at runWithFiberInDEV (react-dom_client.js?v=5a94df69:1485:72)
+(anonymous) @ ServiceTypeCreate.jsx:137
+updateMemo @ react-dom_client.js?v=5a94df69:5070
+useMemo @ react-dom_client.js?v=5a94df69:16763
+exports.useMemo @ chunk-7HQUOLNA.js?v=5a94df69:918
+ServiceTypeCreate @ ServiceTypeCreate.jsx:134
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooks @ react-dom_client.js?v=5a94df69:4206
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10359
+performWorkOnRootViaSchedulerTask @ react-dom_client.js?v=5a94df69:11623
+performWorkUntilDeadline @ react-dom_client.js?v=5a94df69:36
+<ServiceTypeCreate>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+ServiceTypeList @ ServiceTypeList.jsx:173
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649Understand this error
+ServiceTypeList.jsx:173 An error occurred in the <ServiceTypeCreate> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.

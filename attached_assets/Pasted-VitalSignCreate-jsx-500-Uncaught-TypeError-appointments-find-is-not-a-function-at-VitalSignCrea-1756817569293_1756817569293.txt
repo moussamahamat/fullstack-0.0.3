@@ -1,0 +1,50 @@
+VitalSignCreate.jsx:500 Uncaught TypeError: appointments.find is not a function
+    at VitalSignCreate.jsx:500:24
+    at updateMemo (react-dom_client.js?v=5a94df69:5070:21)
+    at Object.useMemo (react-dom_client.js?v=5a94df69:16763:20)
+    at exports.useMemo (chunk-7HQUOLNA.js?v=5a94df69:918:36)
+    at VitalSignCreate (VitalSignCreate.jsx:499:31)
+    at Object.react_stack_bottom_frame (react-dom_client.js?v=5a94df69:17424:20)
+    at renderWithHooks (react-dom_client.js?v=5a94df69:4206:24)
+    at updateFunctionComponent (react-dom_client.js?v=5a94df69:6619:21)
+    at beginWork (react-dom_client.js?v=5a94df69:7654:20)
+    at runWithFiberInDEV (react-dom_client.js?v=5a94df69:1485:72)
+(anonymous) @ VitalSignCreate.jsx:500
+updateMemo @ react-dom_client.js?v=5a94df69:5070
+useMemo @ react-dom_client.js?v=5a94df69:16763
+exports.useMemo @ chunk-7HQUOLNA.js?v=5a94df69:918
+VitalSignCreate @ VitalSignCreate.jsx:499
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooks @ react-dom_client.js?v=5a94df69:4206
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10359
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<VitalSignCreate>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+VitalSignList @ VitalSignList.jsx:202
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649Understand this error
+VitalSignList.jsx:202 An error occurred in the <VitalSignCreate> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.

@@ -1,0 +1,2592 @@
+from django.shortcuts import render
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+from django.db import transaction
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError
+from django.utils import timezone
+from datetime import datetime, timedelta
+from decimal import Decimal
+import json
+import os
+import logging
+
+from rest_framework import viewsets, filters, status
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import permission_classes, action
+from rest_framework.exceptions import ValidationError as DRFValidationError
+from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from django.conf import settings
+
+from .models import (
+    User, Doctor, Patient, Employee, Appointment, Hospital, Department,
+    WorkingHours, BreakTime, DayOff, Config, ServiceType, AppointmentStatus,
+    Prescription, Medication, LabResult, LabResultItem, Billing, BillingItem, Payment,
+    InsuranceProvider, RecurringAppointment, AppointmentWaitlist,
+    VitalSign, PatientAllergy, PatientAllergyItem, SurgicalHistory, SurgicalHistoryItem,
+    ChronicCondition, ChronicConditionItem, FamilyMedicalHistory, FamilyMedicalHistoryItem
+)
+from .serializers import (
+    MyTokenObtainPairSerializer, UserSerializer, DoctorSerializer,
+    PatientSerializer, EmployeeSerializer, AppointmentSerializer,
+    HospitalSerializer, DepartmentSerializer, WorkingHoursSerializer,
+    BreakTimeSerializer, DayOffSerializer, ConfigSerializer,
+    ServiceTypeSerializer, AppointmentStatusSerializer,
+    PrescriptionSerializer, MedicationSerializer, LabResultSerializer,
+    LabResultItemSerializer, BillingSerializer, BillingItemSerializer, PaymentSerializer,
+    InsuranceProviderSerializer, RecurringAppointmentSerializer,
+    AppointmentWaitlistSerializer, VitalSignSerializer,
+    PatientAllergySerializer, PatientAllergyItemSerializer, SurgicalHistorySerializer, SurgicalHistoryItemSerializer,
+    ChronicConditionSerializer, ChronicConditionItemSerializer, FamilyMedicalHistorySerializer, FamilyMedicalHistoryItemSerializer,
+    AppointmentRescheduleSerializer, MedicalRecordSerializer,
+)
+from .security import SecurityManager
+from .utils.availability import (
+    get_doctor_available_slots,
+    get_doctor_booked_slots,
+    get_doctor_working_hours,
+    get_doctor_break_times,
+    is_doctor_on_day_off,
+    check_appointment_conflicts,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class MyTokenObtainPairView(TokenObtainPairView):
+    serializer_class = MyTokenObtainPairSerializer
+
+    def post(self, request, *args, **kwargs):
+        try:
+            response = super().post(request, *args, **kwargs)
+            if response.status_code == 200:
+                # The default response contains 'access' and 'refresh'
+                access = response.data.get('access')
+                refresh = response.data.get('refresh')
+
+                # Build new response payload without returning refresh
+                serializer = self.get_serializer(data=request.data)
+                serializer.is_valid(raise_exception=True)
+                user = serializer.user
+                response.data = {
+                    'access': access,
+                    'user': {
+                        'id': user.id,
+                        'email': user.email,
+                        'role': user.role,
+                        'first_name': user.first_name,
+                        'last_name': user.last_name,
+                    }
+                }
+
+                # Set refresh token in httpOnly cookie
+                if refresh:
+                    # In development on localhost, prefer SameSite=Lax and Secure=False so cookies are sent over HTTP
+                    samesite = 'Lax' if settings.DEBUG else 'Strict'
+                    cookie_kwargs = {
+                        'httponly': True,
+                        'secure': False if settings.DEBUG else True,
+                        'samesite': samesite,
+                        'max_age': 60 * 60 * 24,  # 1 day
+                        'path': '/',
+                    }
+                    cookie_domain = os.environ.get('COOKIE_DOMAIN')
+                    if cookie_domain:
+                        cookie_kwargs['domain'] = cookie_domain
+                    response.set_cookie('refresh_token', refresh, **cookie_kwargs)
+            return response
+        except Exception as e:
+            logger.error(f"Login error: {str(e)}")
+            return Response({
+                'error': 'Login failed',
+                'details': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def register_user(request):
+    try:
+        data = request.data
+        role = data.get('role', 'patient')
+
+        # Create user based on role
+        if role == 'patient':
+            serializer = PatientSerializer(data=data)
+        elif role == 'doctor':
+            serializer = DoctorSerializer(data=data)
+        elif role == 'employee':
+            serializer = EmployeeSerializer(data=data)
+        else:
+            return Response({
+                'error': 'Invalid role specified'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if serializer.is_valid():
+            # Handle validation errors that may occur during save()
+            try:
+                user = serializer.save()
+            except DRFValidationError as e:
+                return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+
+            # Generate tokens
+            refresh = RefreshToken.for_user(user)
+            access_token = refresh.access_token
+
+            resp = Response({
+                'message': 'User registered successfully',
+                'user': {
+                    'id': user.id,
+                    'email': user.email,
+                    'role': user.role,
+                    'first_name': user.first_name,
+                    'last_name': user.last_name,
+                },
+                'access': str(access_token),
+            }, status=status.HTTP_201_CREATED)
+
+            # Set refresh in httpOnly cookie
+            samesite = 'Lax' if settings.DEBUG else 'Strict'
+            cookie_kwargs = {
+                'httponly': True,
+                'secure': False if settings.DEBUG else True,
+                'samesite': samesite,
+                'max_age': 60 * 60 * 24,  # 1 day
+                'path': '/',
+            }
+            cookie_domain = os.environ.get('COOKIE_DOMAIN')
+            if cookie_domain:
+                cookie_kwargs['domain'] = cookie_domain
+            resp.set_cookie('refresh_token', str(refresh), **cookie_kwargs)
+            return resp
+        else:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    except DRFValidationError as e:
+        # Normalize any late-raised serializer validation errors
+        return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+    except Exception as e:
+        logger.error(f"Registration error: {str(e)}")
+        return Response({
+            'error': 'Registration failed',
+            'details': str(e)
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    # By default, require authentication
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [JWTAuthentication]
+
+    def get_permissions(self):
+        """
+        Instantiates and returns the list of permissions that this view requires.
+        All actions require authentication.
+        """
+        permission_classes = [IsAuthenticated]
+        return [permission() for permission in permission_classes]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            self.perform_create(serializer)
+        except (DRFValidationError, ValidationError, IntegrityError) as e:
+            # Normalize to DRF-style JSON errors
+            if hasattr(e, 'detail'):
+                return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'non_field_errors': [str(e)]}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            # Return JSON-formatted 500 error instead of HTML error page
+            logger.exception("Unexpected error during patient creation")
+            return Response({'error': 'Patient creation failed', 'details': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+    @action(detail=False, methods=['get'])
+    def dashboard_summary(self, request):
+        return Response({'message': 'Dashboard summary'})
+
+    @action(detail=False, methods=['get'])
+    def global_search(self, request):
+        return Response({'message': 'Global search'})
+
+    @action(detail=False, methods=['get'])
+    def statistics(self, request):
+        return Response({'message': 'User statistics'})
+
+    @action(detail=False, methods=['get'])
+    def me(self, request):
+        """Return the authenticated user's profile."""
+        if not hasattr(request.user, 'id') or request.user.is_anonymous:
+            return Response({'detail': 'Authentication credentials were not provided.'}, status=status.HTTP_401_UNAUTHORIZED)
+        serializer = self.get_serializer(request.user)
+        return Response(serializer.data)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def cookie_refresh(request):
+    # CSRF-like protection using Origin/Referer in production
+    if not _is_request_from_trusted_origin(request):
+        # Add debugging info
+        origin = request.META.get('HTTP_ORIGIN', 'NONE')
+        referer = request.META.get('HTTP_REFERER', 'NONE')
+        logger.warning(f"Untrusted origin for refresh: Origin={origin}, Referer={referer}")
+        return Response({'detail': 'Untrusted origin'}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        refresh_cookie = request.COOKIES.get('refresh_token')
+        if not refresh_cookie:
+            return Response({'detail': 'No refresh token'}, status=status.HTTP_401_UNAUTHORIZED)
+
+        serializer = TokenRefreshSerializer(data={'refresh': refresh_cookie})
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        # If rotation is enabled, a new refresh will be present
+        new_refresh = data.get('refresh')
+        access = data.get('access')
+
+        resp = Response({'access': access}, status=status.HTTP_200_OK)
+
+        if new_refresh:
+            samesite = 'Lax' if settings.DEBUG else 'Strict'
+            cookie_kwargs = {
+                'httponly': True,
+                'secure': False if settings.DEBUG else True,
+                'samesite': samesite,
+                'max_age': 60 * 60 * 24,
+                'path': '/',
+            }
+            cookie_domain = os.environ.get('COOKIE_DOMAIN')
+            if cookie_domain:
+                cookie_kwargs['domain'] = cookie_domain
+            resp.set_cookie('refresh_token', new_refresh, **cookie_kwargs)
+
+        return resp
+    except Exception as e:
+        logger.error(f"Refresh error: {str(e)}")
+        return Response({'detail': 'Token refresh failed'}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def cookie_logout(request):
+    # CSRF-like protection using Origin/Referer in production
+    if not _is_request_from_trusted_origin(request):
+        return Response({'detail': 'Untrusted origin'}, status=status.HTTP_400_BAD_REQUEST)
+
+    refresh_cookie = request.COOKIES.get('refresh_token')
+    if refresh_cookie:
+        try:
+            token = RefreshToken(refresh_cookie)
+            token.blacklist()
+        except Exception:
+            # Token may already be expired/blacklisted; ignore
+            pass
+    resp = Response({'detail': 'Logged out'}, status=status.HTTP_200_OK)
+    resp.delete_cookie('refresh_token', path='/')
+    return resp
+
+
+class DoctorViewSet(viewsets.ModelViewSet):
+    queryset = Doctor.objects.all()
+    serializer_class = DoctorSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=True, methods=['get'])
+    def availability(self, request, pk=None):
+        """Return availability information for a doctor on a given date.
+
+        Query params:
+        - date: YYYY-MM-DD (required)
+        - service_id: int (optional) to tailor slot duration
+        """
+        try:
+            doctor = self.get_object()
+            date_str = request.query_params.get('date')
+            if not date_str:
+                return Response({'detail': 'Missing required query parameter: date (YYYY-MM-DD)'}, status=status.HTTP_400_BAD_REQUEST)
+
+            # Parse date
+            try:
+                date = datetime.strptime(date_str, '%Y-%m-%d').date()
+            except ValueError:
+                return Response({'detail': 'Invalid date format. Use YYYY-MM-DD.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            # Optional service
+            service = None
+            service_id = request.query_params.get('service_id')
+            if service_id:
+                try:
+                    service = ServiceType.objects.get(id=service_id)
+                except ServiceType.DoesNotExist:
+                    return Response({'detail': 'Service type not found'}, status=status.HTTP_404_NOT_FOUND)
+
+            # Compose availability info
+            work_start, work_end = get_doctor_working_hours(doctor, date)
+            break_times = get_doctor_break_times(doctor, date)
+            day_off = is_doctor_on_day_off(doctor, date)
+
+            available_slots = [] if day_off else get_doctor_available_slots(doctor, date, service)
+            booked = [] if day_off else get_doctor_booked_slots(doctor, date)
+
+            data = {
+                'doctor': doctor.id,
+                'date': date_str,
+                'is_available': bool(work_start and work_end) and not day_off,
+                'day_off': day_off,
+                'working_hours': (
+                    {
+                        'start_time': work_start.strftime('%H:%M'),
+                        'end_time': work_end.strftime('%H:%M')
+                    } if work_start and work_end else None
+                ),
+                'break_times': [
+                    {
+                        'start_time': bt_start.strftime('%H:%M'),
+                        'end_time': bt_end.strftime('%H:%M')
+                    }
+                    for (bt_start, bt_end) in break_times
+                ],
+                # Frontend expects these keys
+                'available_slots': available_slots,
+                'booked_appointments': booked,
+            }
+            return Response(data, status=status.HTTP_200_OK)
+        except Exception as e:
+            logger.exception('Error computing doctor availability')
+            return Response({'detail': 'Failed to compute availability', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    @action(detail=True, methods=['get'])
+    def medical_records(self, request, pk=None):
+        return Response({'message': 'Doctor medical records'})
+
+    @action(detail=True, methods=['post'])
+    def create_comprehensive_record(self, request, pk=None):
+        return Response({'message': 'Create comprehensive record'})
+
+    @action(detail=True, methods=['get'])
+    def appointments_today(self, request, pk=None):
+        return Response({'message': 'Today appointments'})
+
+    @action(detail=True, methods=['get'])
+    def schedule(self, request, pk=None):
+        return Response({'message': 'Doctor schedule'})
+
+    @action(detail=True, methods=['get'])
+    def patient_list(self, request, pk=None):
+        return Response({'message': 'Doctor patient list'})
+
+    @action(detail=True, methods=['get'])
+    def performance_metrics(self, request, pk=None):
+        return Response({'message': 'Doctor performance metrics'})
+
+
+class PatientViewSet(viewsets.ModelViewSet):
+    queryset = Patient.objects.all()
+    serializer_class = PatientSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        """
+        Instantiates and returns the list of permissions that this view requires.
+        All actions require authentication.
+        """
+        permission_classes = [IsAuthenticated]
+        return [permission() for permission in permission_classes]
+
+    @action(detail=True, methods=['get'])
+    def medical_history(self, request, pk=None):
+        return Response({'message': 'Patient medical history'})
+
+    @action(detail=True, methods=['post'])
+    def create_medical_record(self, request, pk=None):
+        return Response({'message': 'Create medical record'})
+
+    @action(detail=True, methods=['get'])
+    def chronic_medications(self, request, pk=None):
+        return Response({'message': 'Chronic medications'})
+
+    @action(detail=True, methods=['get'])
+    def appointment_history(self, request, pk=None):
+        return Response({'message': 'Appointment history'})
+
+    @action(detail=True, methods=['get'])
+    def billing_summary(self, request, pk=None):
+        return Response({'message': 'Billing summary'})
+
+    @action(detail=True, methods=['get'])
+    def emergency_contacts(self, request, pk=None):
+        return Response({'message': 'Emergency contacts'})
+
+    @action(detail=False, methods=['get'])
+    def demographics(self, request):
+        return Response({'message': 'Patient demographics'})
+
+    @action(detail=False, methods=['post'])
+    def bulk_import(self, request):
+        return Response({'message': 'Bulk import patients'})
+
+    @action(detail=False, methods=['get'])
+    def export(self, request):
+        return Response({'message': 'Export patients'})
+
+
+class EmployeeViewSet(viewsets.ModelViewSet):
+    queryset = Employee.objects.all()
+    serializer_class = EmployeeSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=True, methods=['get'])
+    def schedule(self, request, pk=None):
+        return Response({'message': 'Employee schedule'})
+
+    @action(detail=True, methods=['get'])
+    def time_off_requests(self, request, pk=None):
+        return Response({'message': 'Time off requests'})
+
+
+class AppointmentViewSet(viewsets.ModelViewSet):
+    queryset = Appointment.objects.all()
+    serializer_class = AppointmentSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=True, methods=['get'])
+    def medical_record(self, request, pk=None):
+        return Response({'message': 'Appointment medical record'})
+
+    @action(detail=True, methods=['post'])
+    def create_medical_record(self, request, pk=None):
+        return Response({'message': 'Create medical record'})
+
+    @action(detail=True, methods=['post'])
+    def complete_appointment(self, request, pk=None):
+        return Response({'message': 'Complete appointment'})
+
+    @action(detail=True, methods=['patch', 'post'])
+    def reschedule(self, request, pk=None):
+        try:
+            appointment = self.get_object()
+
+            # Validate payload
+            payload_serializer = AppointmentRescheduleSerializer(data=request.data)
+            payload_serializer.is_valid(raise_exception=True)
+            new_date = payload_serializer.validated_data['date']
+            new_start = payload_serializer.validated_data['start_time']
+            new_end = payload_serializer.validated_data['end_time']
+
+            # Policy: can be rescheduled?
+            if not appointment.can_be_rescheduled():
+                return Response({'detail': 'Appointment cannot be rescheduled due to policy or attempts limit.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            errors = []
+
+            # Date/time basic validations
+            if new_date < timezone.now().date():
+                errors.append('Appointment date cannot be in the past')
+
+            # Optional advance booking window
+            advance_booking_days = getattr(settings, 'APPOINTMENT_SETTINGS', {}).get('ADVANCE_BOOKING_DAYS', 90)
+            max_future_date = timezone.now().date() + timedelta(days=advance_booking_days)
+            if new_date > max_future_date:
+                errors.append(f'Cannot book appointments more than {advance_booking_days} days in advance')
+
+            if new_start >= new_end:
+                errors.append('Start time must be before end time')
+
+            # Duration check using service type duration if available
+            if appointment.service_type and hasattr(appointment.service_type, 'duration_minutes') and appointment.service_type.duration_minutes:
+                expected_duration = appointment.service_type.duration_minutes
+                duration_minutes = int((datetime.combine(new_date, new_end) - datetime.combine(new_date, new_start)).total_seconds() / 60)
+                if abs(duration_minutes - expected_duration) > 5:
+                    errors.append(f'Appointment duration must be approximately {expected_duration} minutes')
+
+            # Working hours and day off checks
+            doctor = appointment.doctor
+            if is_doctor_on_day_off(doctor, new_date):
+                errors.append('Doctor is on day off')
+            work_start, work_end = get_doctor_working_hours(doctor, new_date)
+            if not work_start or not work_end:
+                errors.append('No working hours set for the doctor on this day')
+            else:
+                if new_start < work_start or new_end > work_end:
+                    errors.append('Selected time is outside of working hours')
+
+            # Break conflict check
+            for bt_start, bt_end in get_doctor_break_times(doctor, new_date):
+                if not (new_end <= bt_start or new_start >= bt_end):
+                    errors.append('Selected time overlaps with a break time')
+                    break
+
+            # Appointment conflicts excluding current one
+            conflicts = check_appointment_conflicts(doctor, new_date, new_start, new_end, exclude_id=appointment.id)
+            if conflicts:
+                conflict_desc = [c.get('description') or f"{c['type']} conflict" for c in conflicts]
+                errors.append(f"Time slot conflicts: {', '.join(conflict_desc)}")
+
+            if errors:
+                return Response({'detail': 'Invalid reschedule request', 'errors': errors, 'conflicts': conflicts}, status=status.HTTP_400_BAD_REQUEST)
+
+            # Apply update
+            with transaction.atomic():
+                appointment.date = new_date
+                appointment.start_time = new_start
+                appointment.end_time = new_end
+                appointment.reschedule_attempts = (appointment.reschedule_attempts or 0) + 1
+                try:
+                    rescheduled_status = AppointmentStatus.objects.get(name='rescheduled')
+                    appointment.status = rescheduled_status
+                except AppointmentStatus.DoesNotExist:
+                    # Keep current status if 'rescheduled' not configured
+                    pass
+                appointment.save()
+
+            # Return updated appointment
+            serializer = self.get_serializer(appointment)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except DRFValidationError as e:
+            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception('Failed to reschedule appointment')
+            return Response({'detail': 'Failed to reschedule appointment', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    @action(detail=True, methods=['patch'])
+    def cancel(self, request, pk=None):
+        """Cancel an appointment"""
+        appointment = self.get_object()
+        reason = request.data.get('reason', '')
+
+        if not reason:
+            return Response(
+                {'detail': 'Cancellation reason is required.'}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Get or create the cancelled status
+        try:
+            cancelled_status = AppointmentStatus.objects.get(name='cancelled')
+        except AppointmentStatus.DoesNotExist:
+            # Create cancelled status if it doesn't exist
+            cancelled_status = AppointmentStatus.objects.create(
+                name='cancelled',
+                color_code='#ef4444',
+                description='Appointment has been cancelled'
+            )
+
+        # Update appointment with cancellation details and status
+        appointment.status = cancelled_status
+        appointment.cancellation_reason = reason
+        appointment.cancelled_at = timezone.now()
+        # Only set cancelled_by if user is authenticated (not anonymous)
+        if hasattr(request.user, 'id') and not request.user.is_anonymous:
+            appointment.cancelled_by = request.user
+        appointment.save()
+
+        # Send cancellation notification email
+        try:
+            from .utils.notifications import send_cancellation_email
+            send_cancellation_email(appointment)
+        except Exception as e:
+            logger.error(f"Failed to send cancellation email: {str(e)}")
+
+        serializer = self.get_serializer(appointment)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'])
+    def available_slots(self, request):
+        return Response({'message': 'Available slots'})
+
+    @action(detail=False, methods=['get'])
+    def statistics(self, request):
+        return Response({'message': 'Appointment statistics'})
+
+    @action(detail=False, methods=['post'])
+    def bulk_create(self, request):
+        return Response({'message': 'Bulk create appointments'})
+
+    @action(detail=False, methods=['get'])
+    def export(self, request):
+        return Response({'message': 'Export appointments'})
+
+
+class HospitalViewSet(viewsets.ModelViewSet):
+    queryset = Hospital.objects.all()
+    serializer_class = HospitalSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=True, methods=['get'])
+    def departments(self, request, pk=None):
+        return Response({'message': 'Hospital departments'})
+
+    @action(detail=True, methods=['get'])
+    def staff(self, request, pk=None):
+        return Response({'message': 'Hospital staff'})
+
+
+class DepartmentViewSet(viewsets.ModelViewSet):
+    queryset = Department.objects.all()
+    serializer_class = DepartmentSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=True, methods=['get'])
+    def doctors(self, request, pk=None):
+        return Response({'message': 'Department doctors'})
+
+    @action(detail=True, methods=['get'])
+    def equipment(self, request, pk=None):
+        return Response({'message': 'Department equipment'})
+
+    @action(detail=True, methods=['get'])
+    def utilization_report(self, request, pk=None):
+        return Response({'message': 'Department utilization'})
+
+
+class WorkingHoursViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint for managing working hours for doctors.
+    """
+    serializer_class = WorkingHoursSerializer
+    permission_classes = [IsAuthenticated]
+    filterset_fields = ['doctor', 'is_active']
+    search_fields = ['doctor__first_name', 'doctor__last_name']
+    ordering_fields = ['doctor__last_name', 'is_active']
+    ordering = ['doctor__last_name']
+
+    def get_queryset(self):
+        """
+        Return working hours for the current user if they are a doctor,
+        otherwise return all working hours for admin/employee users.
+        """
+        user = self.request.user
+        queryset = WorkingHours.objects.all()
+        
+        if user.role == 'doctor':
+            return queryset.filter(doctor=user)
+        elif user.role in ['admin', 'employee']:
+            return queryset
+        return WorkingHours.objects.none()
+
+    def perform_create(self, serializer):
+        ""
+        Automatically set the doctor to the current user if they are a doctor.
+        """
+        if self.request.user.role == 'doctor':
+            serializer.save(doctor=self.request.user)
+        else:
+            serializer.save()
+
+    @action(detail=False, methods=['get'])
+    def by_doctor(self, request):
+        """
+        Get working hours for a specific doctor.
+        Query parameters:
+        - doctor_id: ID of the doctor (required)
+        - is_active: Filter by active status (optional)
+        """
+        doctor_id = request.query_params.get('doctor_id')
+        if not doctor_id:
+            return Response(
+                {'error': 'doctor_id parameter is required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            doctor = User.objects.get(id=doctor_id, role='doctor')
+        except User.DoesNotExist:
+            return Response(
+                {'error': 'Doctor not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        queryset = self.get_queryset().filter(doctor=doctor)
+        is_active = request.query_params.get('is_active')
+        if is_active is not None:
+            queryset = queryset.filter(is_active=is_active.lower() == 'true')
+        
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+
+class WorkingHoursItemViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint for managing working hours items.
+    """
+    serializer_class = WorkingHoursItemsSerializer
+    permission_classes = [IsAuthenticated]
+    filterset_fields = ['working_hours', 'day_of_week']
+    search_fields = ['working_hours__doctor__first_name', 'working_hours__doctor__last_name']
+    ordering_fields = ['day_of_week', 'start_time']
+    ordering = ['day_of_week', 'start_time']
+
+    def get_queryset(self):
+        """
+        Return working hours items based on user role and permissions.
+        """
+        user = self.request.user
+        queryset = WorkingHoursItems.objects.all()
+        
+        # Filter by working_hours_id if provided in query params
+        working_hours_id = self.request.query_params.get('working_hours_id')
+        if working_hours_id:
+            queryset = queryset.filter(working_hours_id=working_hours_id)
+        
+        # Apply role-based filtering
+        if user.role == 'doctor':
+            queryset = queryset.filter(working_hours__doctor=user)
+        elif user.role not in ['admin', 'employee']:
+            return WorkingHoursItems.objects.none()
+            
+        return queryset
+
+    def create(self, request, *args, **kwargs):
+        """
+        Create working hours items in bulk.
+        Expects a list of items in the request data.
+        """
+        if isinstance(request.data, list):
+            return self.bulk_create(request, *args, **kwargs)
+        return super().create(request, *args, **kwargs)
+
+    def bulk_create(self, request, *args, **kwargs):
+        """
+        Handle bulk creation of working hours items.
+        """
+        serializer = self.get_serializer(data=request.data, many=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_bulk_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED,
+            headers=headers
+        )
+
+    def perform_bulk_create(self, serializer):
+        """
+        Save multiple working hours items at once.
+        """
+        working_hours_items = [
+            WorkingHoursItems(**item) for item in serializer.validated_data
+        ]
+        WorkingHoursItems.objects.bulk_create(working_hours_items)
+
+    def update(self, request, *args, **kwargs):
+        """
+        Update working hours item.
+        """
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        
+        # Check permission for this specific item
+        if not self.has_permission(instance):
+            return Response(
+                {'error': 'You do not have permission to perform this action.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+            
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return Response(serializer.data)
+
+    def perform_update(self, serializer):
+        """
+        Save the updated working hours item.
+        """
+        serializer.save()
+
+    def destroy(self, request, *args, **kwargs):
+        """
+        Delete working hours item.
+        """
+        instance = self.get_object()
+        
+        # Check permission for this specific item
+        if not self.has_permission(instance):
+            return Response(
+                {'error': 'You do not have permission to perform this action.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+            
+        self.perform_destroy(instance)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def has_permission(self, instance):
+        """
+        Check if the current user has permission to access this working hours item.
+        """
+        user = self.request.user
+        if user.role == 'doctor' and instance.working_hours.doctor != user:
+            return False
+        return True
+
+
+class BreakTimeViewSet(viewsets.ModelViewSet):
+    queryset = BreakTime.objects.all()
+    serializer_class = BreakTimeSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class DayOffViewSet(viewsets.ModelViewSet):
+    queryset = DayOff.objects.all()
+    serializer_class = DayOffSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['get'])
+    def upcoming(self, request):
+        return Response({'message': 'Upcoming day offs'})
+
+
+class ConfigViewSet(viewsets.ModelViewSet):
+    queryset = Config.objects.all()
+    serializer_class = ConfigSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['post'])
+    def backup(self, request):
+        return Response({'message': 'Config backup'})
+
+    @action(detail=False, methods=['post'])
+    def restore(self, request):
+        return Response({'message': 'Config restore'})
+
+
+class ServiceTypeViewSet(viewsets.ModelViewSet):
+    queryset = ServiceType.objects.all()
+    serializer_class = ServiceTypeSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=True, methods=['get'])
+    def pricing(self, request, pk=None):
+        return Response({'message': 'Service type pricing'})
+
+
+class AppointmentStatusViewSet(viewsets.ModelViewSet):
+    queryset = AppointmentStatus.objects.all()
+    serializer_class = AppointmentStatusSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class PrescriptionViewSet(viewsets.ModelViewSet):
+    queryset = Prescription.objects.all()
+    serializer_class = PrescriptionSerializer
+    permission_classes = [IsAuthenticated]
+
+    def _update_medications(self, instance, medications_data):
+        """Sync Medication children with provided list."""
+        if medications_data is None:
+            return
+
+        existing_qs = instance.medications.all()
+        existing_by_id = {obj.id: obj for obj in existing_qs}
+        seen_ids = set()
+
+        # Apply updates and creates
+        for medication in medications_data:
+            medication_id = medication.get('id')
+            if medication_id:
+                obj = existing_by_id.get(int(medication_id))
+                if not obj:
+                    continue
+                serializer = MedicationSerializer(obj, data=medication, partial=True)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
+                seen_ids.add(int(medication_id))
+            else:
+                create_payload = {**medication, 'prescription': instance.id}
+                serializer = MedicationSerializer(data=create_payload)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
+
+        # Delete removed medications
+        to_delete_ids = [eid for eid in existing_by_id.keys() if eid not in seen_ids and len(medications_data) > 0]
+        if to_delete_ids:
+            instance.medications.filter(id__in=to_delete_ids).delete()
+
+    def create(self, request, *args, **kwargs):
+        try:
+            logger.info(f"Prescription creation request data: {request.data}")
+            data = request.data.copy()
+            medications_data = data.pop('medications', None)
+            logger.info(f"Main data: {data}, Medications data: {medications_data}")
+
+            with transaction.atomic():
+                # Handle patient field - convert ID to Patient instance if needed
+                if 'patient' in data:
+                    patient_id = data['patient']
+                    if isinstance(patient_id, (int, str)):
+                        try:
+                            patient = Patient.objects.get(id=patient_id)
+                            data['patient'] = patient.id  # Keep as ID for serializer
+                        except Patient.DoesNotExist:
+                            return Response(
+                                {'error': 'Patient not found'}, 
+                                status=status.HTTP_404_NOT_FOUND
+                            )
+
+                # Handle doctor field - convert ID to User instance if needed
+                if 'doctor' in data:
+                    doctor_id = data['doctor']
+                    if isinstance(doctor_id, (int, str)):
+                        try:
+                            doctor = User.objects.get(id=doctor_id, role='doctor')
+                            data['doctor'] = doctor.id  # Keep as ID for serializer
+                        except User.DoesNotExist:
+                            return Response(
+                                {'error': 'Doctor not found'}, 
+                                status=status.HTTP_404_NOT_FOUND
+                            )
+
+                # Validate main prescription data
+                serializer = self.get_serializer(data=data)
+                if not serializer.is_valid():
+                    logger.error(f"Prescription validation errors: {serializer.errors}")
+                    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+                instance = serializer.save()
+
+                # Create nested medications if provided
+                if medications_data:
+                    if isinstance(medications_data, dict):
+                        medications_seq = [medications_data]
+                    else:
+                        medications_seq = medications_data if isinstance(medications_data, list) else []
+
+                    # Validate each medication before creating
+                    for medication_data in medications_seq:
+                        medication_payload = {**medication_data, 'prescription': instance.id}
+                        medication_serializer = MedicationSerializer(data=medication_payload)
+                        if not medication_serializer.is_valid():
+                            logger.error(f"Medication validation errors: {medication_serializer.errors}")
+                            return Response({
+                                'medications': medication_serializer.errors,
+                                'detail': 'Invalid medication data'
+                            }, status=status.HTTP_400_BAD_REQUEST)
+                        medication_serializer.save()
+
+            # Return response with nested medications - use fresh serializer to include nested data
+            response_serializer = self.get_serializer(instance)
+            return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            logger.error(f"Error creating prescription: {str(e)}")
+            return Response({
+                'detail': 'Failed to create prescription',
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        data = request.data.copy()
+        medications_data = data.pop('medications', None)
+
+        with transaction.atomic():
+            # Handle patient field - convert ID to Patient instance if needed
+            if 'patient' in data:
+                patient_id = data['patient']
+                if isinstance(patient_id, (int, str)):
+                    try:
+                        patient = Patient.objects.get(id=patient_id)
+                        data['patient'] = patient.id
+                    except Patient.DoesNotExist:
+                        return Response(
+                            {'error': 'Patient not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Handle doctor field - convert ID to User instance if needed
+            if 'doctor' in data:
+                doctor_id = data['doctor']
+                if isinstance(doctor_id, (int, str)):
+                    try:
+                        doctor = User.objects.get(id=doctor_id, role='doctor')
+                        data['doctor'] = doctor.id
+                    except User.DoesNotExist:
+                        return Response(
+                            {'error': 'Doctor not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            serializer = self.get_serializer(instance, data=data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+
+            # Sync nested medications if provided
+            if medications_data is not None:
+                if isinstance(medications_data, dict):
+                    medications_seq = [medications_data]
+                else:
+                    medications_seq = medications_data
+                self._update_medications(instance, medications_seq)
+
+        return Response(serializer.data)
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        data = request.data.copy()
+        medications_data = data.pop('medications', None)
+
+        with transaction.atomic():
+            # Handle patient field - convert ID to Patient instance if needed
+            if 'patient' in data:
+                patient_id = data['patient']
+                if isinstance(patient_id, (int, str)):
+                    try:
+                        patient = Patient.objects.get(id=patient_id)
+                        data['patient'] = patient.id
+                    except Patient.DoesNotExist:
+                        return Response(
+                            {'error': 'Patient not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Handle doctor field - convert ID to User instance if needed
+            if 'doctor' in data:
+                doctor_id = data['doctor']
+                if isinstance(doctor_id, (int, str)):
+                    try:
+                        doctor = User.objects.get(id=doctor_id, role='doctor')
+                        data['doctor'] = doctor.id
+                    except User.DoesNotExist:
+                        return Response(
+                            {'error': 'Doctor not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            serializer = self.get_serializer(instance, data=data, partial=False)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+            if medications_data is not None:
+                if isinstance(medications_data, dict):
+                    medications_seq = [medications_data]
+                else:
+                    medications_seq = medications_data
+                self._update_medications(instance, medications_seq)
+
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'])
+    def active_prescriptions(self, request):
+        return Response({'message': 'Active prescriptions'})
+
+    @action(detail=True, methods=['post'])
+    def repeat_prescription(self, request, pk=None):
+        return Response({'message': 'Repeat prescription'})
+
+    @action(detail=True, methods=['patch'])
+    def dispense(self, request, pk=None):
+        return Response({'message': 'Dispense prescription'})
+
+    @action(detail=False, methods=['get'])
+    def by_patient(self, request):
+        return Response({'message': 'Prescriptions by patient'})
+
+
+class MedicationViewSet(viewsets.ModelViewSet):
+    queryset = Medication.objects.all()
+    serializer_class = MedicationSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['get'])
+    def search(self, request):
+        return Response({'message': 'Search medications'})
+
+    @action(detail=True, methods=['get'])
+    def interactions(self, request, pk=None):
+        return Response({'message': 'Medication interactions'})
+
+
+class LabResultViewSet(viewsets.ModelViewSet):
+    queryset = LabResult.objects.all()
+    serializer_class = LabResultSerializer
+    # permission_classes = [IsAuthenticated]
+
+    def create(self, request, *args, **kwargs):
+        try:
+            logger.info(f"Lab result creation request data: {request.data}")
+            data = request.data.copy()
+            items_data = data.pop('lab_result_items', None)
+            logger.info(f"Main data: {data}, Items data: {items_data}")
+
+            with transaction.atomic():
+                # Handle patient field - convert ID to Patient instance if needed
+                if 'patient' in data:
+                    patient_id = data['patient']
+                    if isinstance(patient_id, (int, str)):
+                        try:
+                            patient = Patient.objects.get(id=patient_id)
+                            data['patient'] = patient.id  # Keep as ID for serializer
+                        except Patient.DoesNotExist:
+                            return Response(
+                                {'error': 'Patient not found'}, 
+                                status=status.HTTP_404_NOT_FOUND
+                            )
+
+                # Handle doctor field - convert ID to User instance if needed
+                if 'doctor' in data:
+                    doctor_id = data['doctor']
+                    if isinstance(doctor_id, (int, str)):
+                        try:
+                            doctor = User.objects.get(id=doctor_id, role='doctor')
+                            data['doctor'] = doctor.id  # Keep as ID for serializer
+                        except User.DoesNotExist:
+                            return Response(
+                                {'error': 'Doctor not found'}, 
+                                status=status.HTTP_404_NOT_FOUND
+                            )
+
+                # Validate main lab result data
+                serializer = self.get_serializer(data=data)
+                if not serializer.is_valid():
+                    logger.error(f"Lab result validation errors: {serializer.errors}")
+                    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+                instance = serializer.save()
+
+                # Create nested items if provided
+                if items_data:
+                    if isinstance(items_data, dict):
+                        items_seq = [items_data]
+                    else:
+                        items_seq = items_data if isinstance(items_data, list) else []
+
+                    # Validate each item before creating
+                    for item_data in items_seq:
+                        item_payload = {**item_data, 'lab_result': instance.id}
+                        item_serializer = LabResultItemSerializer(data=item_payload)
+                        if not item_serializer.is_valid():
+                            logger.error(f"Lab result item validation errors: {item_serializer.errors}")
+                            return Response({
+                                'lab_result_items': item_serializer.errors,
+                                'detail': 'Invalid lab result item data'
+                            }, status=status.HTTP_400_BAD_REQUEST)
+                        item_serializer.save()
+
+            # Return response with nested items - use fresh serializer to include nested data
+            response_serializer = self.get_serializer(instance)
+            return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            logger.error(f"Error creating lab result: {str(e)}")
+            return Response({
+                'detail': 'Failed to create lab result',
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+    def _update_items(self, instance, items_data):
+        """Sync LabResultItem children with provided list.
+        - Update items that include an id
+        - Create items without id
+        - Delete items that exist but are not present in payload
+        """
+        if items_data is None:
+            return
+
+        existing_qs = instance.lab_result_items.all()
+        existing_by_id = {obj.id: obj for obj in existing_qs}
+        seen_ids = set()
+
+        # Apply updates and creates
+        for item in items_data:
+            item_id = item.get('id')
+            if item_id:
+                obj = existing_by_id.get(int(item_id))
+                if not obj:
+                    # Ignore unknown id to avoid leaking info; alternatively return 400
+                    continue
+                serializer = LabResultItemSerializer(obj, data=item, partial=True)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
+                seen_ids.add(int(item_id))
+            else:
+                create_payload = {**item, 'lab_result': instance.id}
+                serializer = LabResultItemSerializer(data=create_payload)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
+
+        # Delete removed items
+        to_delete_ids = [eid for eid in existing_by_id.keys() if eid not in seen_ids and len(items_data) > 0]
+        if to_delete_ids:
+            instance.lab_result_items.filter(id__in=to_delete_ids).delete()
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        data = request.data.copy()
+        items_data = data.pop('lab_result_items', None)
+
+        with transaction.atomic():
+            # Handle patient field - convert ID to Patient instance if needed
+            if 'patient' in data:
+                patient_id = data['patient']
+                if isinstance(patient_id, (int, str)):
+                    try:
+                        patient = Patient.objects.get(id=patient_id)
+                        data['patient'] = patient.id
+                    except Patient.DoesNotExist:
+                        return Response(
+                            {'error': 'Patient not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Handle doctor field - convert ID to User instance if needed
+            if 'doctor' in data:
+                doctor_id = data['doctor']
+                if isinstance(doctor_id, (int, str)):
+                    try:
+                        doctor = User.objects.get(id=doctor_id, role='doctor')
+                        data['doctor'] = doctor.id
+                    except User.DoesNotExist:
+                        return Response(
+                            {'error': 'Doctor not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            serializer = self.get_serializer(instance, data=data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+
+            # Sync nested items if provided
+            if items_data is not None:
+                # Ensure we have a list (handle DRF parsing of JSON/FormData)
+                if isinstance(items_data, dict):
+                    items_seq = [items_data]
+                else:
+                    items_seq = items_data
+                self._update_items(instance, items_seq)
+
+        return Response(serializer.data)
+
+    def update(self, request, *args, **kwargs):
+        # Treat PUT similarly but not partial
+        instance = self.get_object()
+        data = request.data.copy()
+        items_data = data.pop('lab_result_items', None)
+
+        with transaction.atomic():
+            # Handle patient field - convert ID to Patient instance if needed
+            if 'patient' in data:
+                patient_id = data['patient']
+                if isinstance(patient_id, (int, str)):
+                    try:
+                        patient = Patient.objects.get(id=patient_id)
+                        data['patient'] = patient.id
+                    except Patient.DoesNotExist:
+                        return Response(
+                            {'error': 'Patient not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Handle doctor field - convert ID to User instance if needed
+            if 'doctor' in data:
+                doctor_id = data['doctor']
+                if isinstance(doctor_id, (int, str)):
+                    try:
+                        doctor = User.objects.get(id=doctor_id, role='doctor')
+                        data['doctor'] = doctor.id
+                    except User.DoesNotExist:
+                        return Response(
+                            {'error': 'Doctor not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            serializer = self.get_serializer(instance, data=data, partial=False)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+            if items_data is not None:
+                if isinstance(items_data, dict):
+                    items_seq = [items_data]
+                else:
+                    items_seq = items_data
+                self._update_items(instance, items_seq)
+
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'])
+    def pending_results(self, request):
+        return Response({'message': 'Pending lab results'})
+
+    @action(detail=False, methods=['get'])
+    def abnormal_results(self, request):
+        return Response({'message': 'Abnormal lab results'})
+
+    @action(detail=True, methods=['patch'])
+    def update_result(self, request, pk=None):
+        return Response({'message': 'Update lab result'})
+
+    @action(detail=True, methods=['patch'])
+    def approve(self, request, pk=None):
+        return Response({'message': 'Approve lab result'})
+
+    @action(detail=False, methods=['get'])
+    def by_patient(self, request):
+        return Response({'message': 'Lab results by patient'})
+
+
+class LabResultItemViewSet(viewsets.ModelViewSet):
+    queryset = LabResultItem.objects.all()
+    serializer_class = LabResultItemSerializer
+    # permission_classes = [IsAuthenticated]
+
+    def create(self, request, *args, **kwargs):
+        try:
+            logger.info(f"Lab result item creation request data: {request.data}")
+            data = request.data.copy()
+
+            # Handle lab_result field - convert ID to LabResult instance if needed
+            if 'lab_result' in data:
+                lab_result_id = data['lab_result']
+                if isinstance(lab_result_id, (int, str)):
+                    try:
+                        lab_result = LabResult.objects.get(id=lab_result_id)
+                        data['lab_result'] = lab_result.id  # Keep as ID for serializer
+                    except LabResult.DoesNotExist:
+                        return Response(
+                            {'error': 'Lab result not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Validate lab result item data
+            serializer = self.get_serializer(data=data)
+            if not serializer.is_valid():
+                logger.error(f"Lab result item validation errors: {serializer.errors}")
+                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+            instance = serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            logger.error(f"Error creating lab result item: {str(e)}")
+            return Response({
+                'detail': 'Failed to create lab result item',
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+    def update(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            data = request.data.copy()
+
+            # Handle lab_result field - convert ID to LabResult instance if needed
+            if 'lab_result' in data:
+                lab_result_id = data['lab_result']
+                if isinstance(lab_result_id, (int, str)):
+                    try:
+                        lab_result = LabResult.objects.get(id=lab_result_id)
+                        data['lab_result'] = lab_result.id
+                    except LabResult.DoesNotExist:
+                        return Response(
+                            {'error': 'Lab result not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            serializer = self.get_serializer(instance, data=data, partial=False)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+            return Response(serializer.data)
+
+        except Exception as e:
+            logger.error(f"Error updating lab result item: {str(e)}")
+            return Response({
+                'detail': 'Failed to update lab result item',
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+    def partial_update(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            data = request.data.copy()
+
+            # Handle lab_result field - convert ID to LabResult instance if needed
+            if 'lab_result' in data:
+                lab_result_id = data['lab_result']
+                if isinstance(lab_result_id, (int, str)):
+                    try:
+                        lab_result = LabResult.objects.get(id=lab_result_id)
+                        data['lab_result'] = lab_result.id
+                    except LabResult.DoesNotExist:
+                        return Response(
+                            {'error': 'Lab result not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            serializer = self.get_serializer(instance, data=data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+            return Response(serializer.data)
+
+        except Exception as e:
+            logger.error(f"Error updating lab result item: {str(e)}")
+            return Response({
+                'detail': 'Failed to update lab result item',
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['post'])
+    def bulk_create(self, request):
+        """Create multiple lab result items for a lab result in one request.
+
+        Expected payload:
+        {
+          "lab_result_id": <int>,
+          "items": [
+            {"test_name": "...", "result": "...", "reference_range": "...", ...},
+            ...
+          ]
+        }
+        """
+        try:
+            lab_result_id = request.data.get('lab_result_id')
+            items = request.data.get('items', [])
+
+            if not lab_result_id:
+                return Response({"detail": "lab_result_id is required"}, status=status.HTTP_400_BAD_REQUEST)
+            if not isinstance(items, list) or not items:
+                return Response({"detail": "items must be a non-empty list"}, status=status.HTTP_400_BAD_REQUEST)
+
+            try:
+                lab_result = LabResult.objects.get(id=lab_result_id)
+            except LabResult.DoesNotExist:
+                return Response({"detail": "Lab result not found"}, status=status.HTTP_404_NOT_FOUND)
+
+            created = []
+            with transaction.atomic():
+                for item in items:
+                    item_payload = {**item, 'lab_result': lab_result.id}
+                    serializer = self.get_serializer(data=item_payload)
+                    serializer.is_valid(raise_exception=True)
+                    obj = serializer.save()
+                    created.append(serializer.data)
+
+            return Response({"items": created, "lab_result": lab_result.id}, status=status.HTTP_201_CREATED)
+        except DRFValidationError as e:
+            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception('Failed bulk create lab result items')
+            return Response({"detail": "Failed to bulk create items", "error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    @action(detail=False, methods=['get'])
+    def by_lab_result(self, request):
+        """Get all lab result items for a specific lab result."""
+        lab_result_id = request.query_params.get('lab_result_id')
+        if not lab_result_id:
+            return Response({"detail": "lab_result_id parameter is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            lab_result = LabResult.objects.get(id=lab_result_id)
+            items = self.queryset.filter(lab_result=lab_result)
+            serializer = self.get_serializer(items, many=True)
+            return Response(serializer.data)
+        except LabResult.DoesNotExist:
+            return Response({"detail": "Lab result not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    @action(detail=False, methods=['get'])
+    def abnormal_results(self, request):
+        """Get all lab result items marked as abnormal."""
+        items = self.queryset.filter(is_abnormal=True)
+        serializer = self.get_serializer(items, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'])
+    def by_status(self, request):
+        """Get lab result items by status."""
+        status_param = request.query_params.get('status')
+        if not status_param:
+            return Response({"detail": "status parameter is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        items = self.queryset.filter(status=status_param)
+        serializer = self.get_serializer(items, many=True)
+        return Response(serializer.data)
+
+
+class BillingItemViewSet(viewsets.ModelViewSet):
+    queryset = BillingItem.objects.all()
+    serializer_class = BillingItemSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['post'])
+    def bulk_create(self, request):
+        """Create multiple BillingItem records for a billing in one request.
+
+        Expected payload:
+        {
+          "billing_id": <int>,
+          "items": [
+            {"description": "...", "code": "...", "quantity": 1, "unit_price": "10.00", "discount": "0.00", "tax_rate": "0.00"},
+            ...
+          ]
+        }
+        """
+        try:
+            billing_id = request.data.get('billing_id')
+            items = request.data.get('items', [])
+
+            if not billing_id:
+                return Response({"detail": "billing_id is required"}, status=status.HTTP_400_BAD_REQUEST)
+            if not isinstance(items, list) or not items:
+                return Response({"detail": "items must be a non-empty list"}, status=status.HTTP_400_BAD_REQUEST)
+
+            try:
+                billing = Billing.objects.get(id=billing_id)
+            except Billing.DoesNotExist:
+                return Response({"detail": "Billing not found"}, status=status.HTTP_404_NOT_FOUND)
+
+            created = []
+            with transaction.atomic():
+                # Temporarily disconnect signals to prevent auto-recalculation
+                from django.db.models.signals import post_save, post_delete
+                from .models import _recalc_billing_on_item_save, _recalc_billing_on_item_delete
+
+                post_save.disconnect(_recalc_billing_on_item_save, sender=BillingItem)
+                post_delete.disconnect(_recalc_billing_on_item_delete, sender=BillingItem)
+
+                try:
+                    for item in items:
+                        item_payload = {**item, 'billing': billing.id}
+                        serializer = self.get_serializer(data=item_payload)
+                        serializer.is_valid(raise_exception=True)
+                        obj = serializer.save()
+                        created.append(serializer.data)
+
+                    # Manually recalculate totals once at the end
+                    billing.recalculate_totals()
+                    billing.save(update_fields=['amount', 'updated_at'])
+                finally:
+                    # Reconnect signals
+                    post_save.connect(_recalc_billing_on_item_save, sender=BillingItem)
+                    post_delete.connect(_recalc_billing_on_item_delete, sender=BillingItem)
+
+            return Response({"items": created, "billing": billing.id}, status=status.HTTP_201_CREATED)
+        except DRFValidationError as e:
+            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception('Failed bulk create billing items')
+            return Response({"detail": "Failed to bulk create items", "error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class BillingViewSet(viewsets.ModelViewSet):
+    queryset = Billing.objects.all()
+    serializer_class = BillingSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['post'])
+    def create_from_medical_record(self, request):
+        return Response({'message': 'Create billing from medical record'})
+
+    @action(detail=False, methods=['get'])
+    def overdue(self, request):
+        return Response({'message': 'Overdue billing'})
+
+    @action(detail=True, methods=['post'])
+    def send_reminder(self, request, pk=None):
+        return Response({'message': 'Send billing reminder'})
+
+    @action(detail=True, methods=['patch'])
+    def apply_discount(self, request, pk=None):
+        return Response({'message': 'Apply discount'})
+
+    @action(detail=False, methods=['get'])
+    def by_patient(self, request):
+        return Response({'message': 'Billing by patient'})
+
+    @action(detail=False, methods=['get'])
+    def revenue_report(self, request):
+        return Response({'message': 'Revenue report'})
+
+    @action(detail=False, methods=['get'])
+    def export(self, request):
+        return Response({'message': 'Export billing'})
+
+    def perform_create(self, serializer):
+        # Auto-calculate amount from items if provided, but don't require items
+        items_data = self.request.data.get('items', [])
+        if items_data:
+            total = Decimal('0.00')
+            for item_data in items_data:
+                qty = Decimal(str(item_data.get('quantity', 1)))
+                unit_price = Decimal(str(item_data.get('unit_price', 0)))
+                discount = Decimal(str(item_data.get('discount', 0)))
+                tax_rate = Decimal(str(item_data.get('tax_rate', 0)))
+
+                subtotal = qty * unit_price
+                discounted = subtotal - discount
+                tax_amount = (discounted * tax_rate) / Decimal('100')
+                item_total = discounted + tax_amount
+
+                total += max(item_total, Decimal('0.00'))
+
+            serializer.save(amount=total)
+        else:
+            # Allow creation without items, use provided amount or 0
+            amount = self.request.data.get('amount', '0.00')
+            serializer.save(amount=Decimal(str(amount)))
+
+        billing = serializer.instance
+
+        # Create items after billing is saved
+        if items_data:
+            for item_data in items_data:
+                BillingItem.objects.create(
+                    billing=billing,
+                    **item_data
+                )
+
+        # Generate bill number if not provided
+        if not billing.bill_number:
+            billing.bill_number = f"BILL-{billing.id:06d}"
+            billing.save()
+
+
+class PaymentViewSet(viewsets.ModelViewSet):
+    queryset = Payment.objects.all()
+    serializer_class = PaymentSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=True, methods=['post'])
+    def refund(self, request, pk=None):
+        return Response({'message': 'Refund payment'})
+
+    @action(detail=False, methods=['get'])
+    def by_billing(self, request):
+        return Response({'message': 'Payments by billing'})
+
+    @action(detail=False, methods=['get'])
+    def payment_summary(self, request):
+        return Response({'message': 'Payment summary'})
+
+    @action(detail=False, methods=['get'])
+    def failed_payments(self, request):
+        return Response({'message': 'Failed payments'})
+
+
+class InsuranceProviderViewSet(viewsets.ModelViewSet):
+    queryset = InsuranceProvider.objects.all()
+    serializer_class = InsuranceProviderSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=True, methods=['get'])
+    def patients(self, request, pk=None):
+        return Response({'message': 'Insurance provider patients'})
+
+    @action(detail=True, methods=['get'])
+    def claims(self, request, pk=None):
+        return Response({'message': 'Insurance claims'})
+
+
+class RecurringAppointmentViewSet(viewsets.ModelViewSet):
+    queryset = RecurringAppointment.objects.all()
+    serializer_class = RecurringAppointmentSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class AppointmentWaitlistViewSet(viewsets.ModelViewSet):
+    queryset = AppointmentWaitlist.objects.all()
+    serializer_class = AppointmentWaitlistSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['post'])
+    def notify_patients(self, request):
+        return Response({'message': 'Notify waitlist patients'})
+
+
+class VitalSignViewSet(viewsets.ModelViewSet):
+    queryset = VitalSign.objects.all()
+    serializer_class = VitalSignSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class PatientAllergyViewSet(viewsets.ModelViewSet):
+    queryset = PatientAllergy.objects.all()
+    serializer_class = PatientAllergySerializer
+    permission_classes = [IsAuthenticated]
+
+    def _update_items(self, instance, items_data):
+        """Sync PatientAllergyItem children with provided list."""
+        if items_data is None:
+            return
+
+        existing_qs = instance.allergy_items.all()
+        existing_by_id = {obj.id: obj for obj in existing_qs}
+        seen_ids = set()
+
+        # Apply updates and creates
+        for item in items_data:
+            item_id = item.get('id')
+            if item_id:
+                obj = existing_by_id.get(int(item_id))
+                if not obj:
+                    continue
+                serializer = PatientAllergyItemSerializer(obj, data=item, partial=True)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
+                seen_ids.add(int(item_id))
+            else:
+                create_payload = {**item, 'patient_allergy': instance.id}
+                serializer = PatientAllergyItemSerializer(data=create_payload)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
+
+        # Delete removed items
+        to_delete_ids = [eid for eid in existing_by_id.keys() if eid not in seen_ids and len(items_data) > 0]
+        if to_delete_ids:
+            instance.allergy_items.filter(id__in=to_delete_ids).delete()
+
+    def create(self, request, *args, **kwargs):
+        try:
+            logger.info(f"Patient allergy creation request data: {request.data}")
+            data = request.data.copy()
+            items_data = data.pop('allergy_items', None)
+            logger.info(f"Main data: {data}, Items data: {items_data}")
+
+            with transaction.atomic():
+                # Validate main patient allergy data
+                serializer = self.get_serializer(data=data)
+                if not serializer.is_valid():
+                    logger.error(f"Patient allergy validation errors: {serializer.errors}")
+                    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+                instance = serializer.save()
+
+                # Create nested items if provided
+                if items_data:
+                    if isinstance(items_data, dict):
+                        items_seq = [items_data]
+                    else:
+                        items_seq = items_data if isinstance(items_data, list) else []
+
+                    # Validate each item before creating
+                    for item_data in items_seq:
+                        item_payload = {**item_data, 'patient_allergy': instance.id}
+                        item_serializer = PatientAllergyItemSerializer(data=item_payload)
+                        if not item_serializer.is_valid():
+                            logger.error(f"Patient allergy item validation errors: {item_serializer.errors}")
+                            return Response({
+                                'items': item_serializer.errors,
+                                'detail': 'Invalid patient allergy item data'
+                            }, status=status.HTTP_400_BAD_REQUEST)
+                        item_serializer.save()
+
+            # Return response with nested items
+            response_serializer = self.get_serializer(instance)
+            return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            logger.error(f"Error creating patient allergy: {str(e)}")
+            return Response({
+                'detail': 'Failed to create patient allergy',
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        data = request.data.copy()
+        items_data = data.pop('allergy_items', None)
+
+        with transaction.atomic():
+            serializer = self.get_serializer(instance, data=data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+
+            # Sync nested items if provided
+            if items_data is not None:
+                if isinstance(items_data, dict):
+                    items_seq = [items_data]
+                else:
+                    items_seq = items_data
+                self._update_items(instance, items_seq)
+
+        return Response(serializer.data)
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        data = request.data.copy()
+        items_data = data.pop('allergy_items', None)
+
+        with transaction.atomic():
+            serializer = self.get_serializer(instance, data=data, partial=False)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+            if items_data is not None:
+                if isinstance(items_data, dict):
+                    items_seq = [items_data]
+                else:
+                    items_seq = items_data
+                self._update_items(instance, items_seq)
+
+        return Response(serializer.data)
+
+
+class PatientAllergyItemViewSet(viewsets.ModelViewSet):
+    queryset = PatientAllergyItem.objects.all()
+    serializer_class = PatientAllergyItemSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class SurgicalHistoryViewSet(viewsets.ModelViewSet):
+    queryset = SurgicalHistory.objects.all()
+    serializer_class = SurgicalHistorySerializer
+    permission_classes = [IsAuthenticated]
+
+    def _update_items(self, instance, items_data):
+        """Sync SurgicalHistoryItem children with provided list."""
+        if items_data is None:
+            return
+
+        existing_qs = instance.items.all()
+        existing_by_id = {obj.id: obj for obj in existing_qs}
+        seen_ids = set()
+
+        # Apply updates and creates
+        for item in items_data:
+            item_id = item.get('id')
+            if item_id:
+                obj = existing_by_id.get(int(item_id))
+                if not obj:
+                    continue
+                serializer = SurgicalHistoryItemSerializer(obj, data=item, partial=True)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
+                seen_ids.add(int(item_id))
+            else:
+                create_payload = {**item, 'surgical_history': instance.id}
+                serializer = SurgicalHistoryItemSerializer(data=create_payload)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
+
+        # Delete removed items
+        to_delete_ids = [eid for eid in existing_by_id.keys() if eid not in seen_ids and len(items_data) > 0]
+        if to_delete_ids:
+            instance.items.filter(id__in=to_delete_ids).delete()
+
+    def create(self, request, *args, **kwargs):
+        try:
+            logger.info(f"Surgical history creation request data: {request.data}")
+            data = request.data.copy()
+            items_data = data.pop('items', None)
+            logger.info(f"Main data: {data}, Items data: {items_data}")
+
+            with transaction.atomic():
+                # Validate main surgical history data
+                serializer = self.get_serializer(data=data)
+                if not serializer.is_valid():
+                    logger.error(f"Surgical history validation errors: {serializer.errors}")
+                    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+                instance = serializer.save()
+
+                # Create nested items if provided
+                if items_data:
+                    if isinstance(items_data, dict):
+                        items_seq = [items_data]
+                    else:
+                        items_seq = items_data if isinstance(items_data, list) else []
+
+                    # Validate each item before creating
+                    for item_data in items_seq:
+                        item_payload = {**item_data, 'surgical_history': instance.id}
+                        item_serializer = SurgicalHistoryItemSerializer(data=item_payload)
+                        if not item_serializer.is_valid():
+                            logger.error(f"Surgical history item validation errors: {item_serializer.errors}")
+                            return Response({
+                                'items': item_serializer.errors,
+                                'detail': 'Invalid surgical history item data'
+                            }, status=status.HTTP_400_BAD_REQUEST)
+                        item_serializer.save()
+
+            # Return response with nested items
+            response_serializer = self.get_serializer(instance)
+            return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            logger.error(f"Error creating surgical history: {str(e)}")
+            return Response({
+                'detail': 'Failed to create surgical history',
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        data = request.data.copy()
+        items_data = data.pop('items', None)
+
+        with transaction.atomic():
+            serializer = self.get_serializer(instance, data=data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+
+            # Sync nested items if provided
+            if items_data is not None:
+                if isinstance(items_data, dict):
+                    items_seq = [items_data]
+                else:
+                    items_seq = items_data
+                self._update_items(instance, items_seq)
+
+        return Response(serializer.data)
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        data = request.data.copy()
+        items_data = data.pop('items', None)
+
+        with transaction.atomic():
+            serializer = self.get_serializer(instance, data=data, partial=False)
+            serializer.is_valid(raise_exception=True)
+            self.perform_update(serializer)
+            if items_data is not None:
+                if isinstance(items_data, dict):
+                    items_seq = [items_data]
+                else:
+                    items_seq = items_data
+                self._update_items(instance, items_seq)
+
+        return Response(serializer.data)
+
+
+class SurgicalHistoryItemViewSet(viewsets.ModelViewSet):
+    queryset = SurgicalHistoryItem.objects.all()
+    serializer_class = SurgicalHistoryItemSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class ChronicConditionViewSet(viewsets.ModelViewSet):
+    queryset = ChronicCondition.objects.all()
+    serializer_class = ChronicConditionSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['post'])
+    def bulk_create(self, request):
+        """
+        Create chronic condition with multiple items.
+        Expected data format:
+        {
+            "patient_id": 1,
+            "conditions": [
+                {
+                    "condition_name": "Diabetes",
+                    "diagnosis_date": "2023-01-01",
+                    "severity": "moderate",
+                    "status": "active",
+                    ...
+                }
+            ]
+        }
+        """
+        try:
+            patient_id = request.data.get('patient_id')
+            conditions = request.data.get('conditions', [])
+
+            if not patient_id:
+                return Response(
+                    {'error': 'patient_id is required'}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            if not conditions:
+                return Response(
+                    {'error': 'At least one condition is required'}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Get patient and current user (doctor)
+            try:
+                patient = Patient.objects.get(id=patient_id)
+            except Patient.DoesNotExist:
+                return Response(
+                    {'error': 'Patient not found'}, 
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            # Get doctor - require doctor_id since auth is disabled
+            doctor_id = request.data.get('doctor_id')
+            if not doctor_id:
+                return Response(
+                    {'error': 'doctor_id is required'}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            try:
+                doctor = User.objects.get(id=doctor_id, role='doctor')
+            except User.DoesNotExist:
+                return Response(
+                    {'error': 'Doctor not found'}, 
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            # Create the chronic condition record
+            chronic_condition = ChronicCondition.objects.create(
+                patient=patient,
+                doctor=doctor
+            )
+
+            # Create condition items
+            created_items = []
+            for condition_data in conditions:
+                item = ChronicConditionItem.objects.create(
+                    chronic_condition=chronic_condition,
+                    condition_name=condition_data.get('condition_name', ''),
+                    diagnosis_date=condition_data.get('diagnosis_date'),
+                    severity=condition_data.get('severity', 'moderate'),
+                    status=condition_data.get('status', 'active'),
+                    current_treatment=condition_data.get('current_treatment'),
+                    managing_doctor=condition_data.get('managing_doctor'),
+                    last_review_date=condition_data.get('last_review_date'),
+                    next_review_date=condition_data.get('next_review_date'),
+                    notes=condition_data.get('notes')
+                )
+                created_items.append(item)
+
+            # Serialize and return the created record
+            serializer = self.get_serializer(chronic_condition)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    def partial_update(self, request, *args, **kwargs):
+        """
+        Update chronic condition with items.
+        """
+        try:
+            instance = self.get_object()
+            data = request.data.copy()
+            items_data = data.pop('items', [])
+
+            # Handle patient field - convert ID to Patient instance if needed
+            if 'patient' in data:
+                patient_id = data['patient']
+                if isinstance(patient_id, (int, str)):
+                    try:
+                        patient = Patient.objects.get(id=patient_id)
+                        data['patient'] = patient
+                    except Patient.DoesNotExist:
+                        return Response(
+                            {'error': 'Patient not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Handle doctor field - convert ID to User instance if needed
+            if 'doctor' in data:
+                doctor_id = data['doctor']
+                if isinstance(doctor_id, (int, str)):
+                    try:
+                        doctor = User.objects.get(id=doctor_id, role='doctor')
+                        data['doctor'] = doctor
+                    except User.DoesNotExist:
+                        return Response(
+                            {'error': 'Doctor not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Update the main chronic condition fields
+            for attr, value in data.items():
+                if attr not in ['items']:
+                    setattr(instance, attr, value)
+            instance.save()
+
+            # Update or create items
+            if items_data:
+                # Get existing items
+                existing_items = {item.id: item for item in instance.items.all()}
+                updated_item_ids = set()
+
+                for item_data in items_data:
+                    item_id = item_data.get('id')
+
+                    if item_id and item_id in existing_items:
+                        # Update existing item
+                        item = existing_items[item_id]
+                        for attr, value in item_data.items():
+                            if attr != 'id':
+                                setattr(item, attr, value)
+                        item.save()
+                        updated_item_ids.add(item_id)
+                    else:
+                        # Create new item
+                        new_item = ChronicConditionItem.objects.create(
+                            chronic_condition=instance,
+                            condition_name=item_data.get('condition_name', ''),
+                            diagnosis_date=item_data.get('diagnosis_date'),
+                            severity=item_data.get('severity', 'moderate'),
+                            status=item_data.get('status', 'active'),
+                            current_treatment=item_data.get('current_treatment'),
+                            managing_doctor=item_data.get('managing_doctor'),
+                            last_review_date=item_data.get('last_review_date'),
+                            next_review_date=item_data.get('next_review_date'),
+                            notes=item_data.get('notes')
+                        )
+                        updated_item_ids.add(new_item.id)
+
+                # Delete items that were not included in the update
+                for item_id, item in existing_items.items():
+                    if item_id not in updated_item_ids:
+                        item.delete()
+
+            # Return updated instance
+            serializer = self.get_serializer(instance)
+            return Response(serializer.data)
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    def update(self, request, *args, **kwargs):
+        """
+        Full update chronic condition with items.
+        """
+        try:
+            instance = self.get_object()
+            data = request.data.copy()
+            items_data = data.pop('items', [])
+
+            # Handle patient field - convert ID to Patient instance if needed
+            if 'patient' in data:
+                patient_id = data['patient']
+                if isinstance(patient_id, (int, str)):
+                    try:
+                        patient = Patient.objects.get(id=patient_id)
+                        data['patient'] = patient
+                    except Patient.DoesNotExist:
+                        return Response(
+                            {'error': 'Patient not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Handle doctor field - convert ID to User instance if needed
+            if 'doctor' in data:
+                doctor_id = data['doctor']
+                if isinstance(doctor_id, (int, str)):
+                    try:
+                        doctor = User.objects.get(id=doctor_id, role='doctor')
+                        data['doctor'] = doctor
+                    except User.DoesNotExist:
+                        return Response(
+                            {'error': 'Doctor not found'}, 
+                            status=status.HTTP_404_NOT_FOUND
+                        )
+
+            # Update the main chronic condition fields
+            for attr, value in data.items():
+                if attr not in ['items']:
+                    setattr(instance, attr, value)
+            instance.save()
+
+            # Update or create items
+            if items_data:
+                # Get existing items
+                existing_items = {item.id: item for item in instance.items.all()}
+                updated_item_ids = set()
+
+                for item_data in items_data:
+                    item_id = item_data.get('id')
+
+                    if item_id and item_id in existing_items:
+                        # Update existing item
+                        item = existing_items[item_id]
+                        for attr, value in item_data.items():
+                            if attr != 'id':
+                                setattr(item, attr, value)
+                        item.save()
+                        updated_item_ids.add(item_id)
+                    else:
+                        # Create new item
+                        new_item = ChronicConditionItem.objects.create(
+                            chronic_condition=instance,
+                            condition_name=item_data.get('condition_name', ''),
+                            diagnosis_date=item_data.get('diagnosis_date'),
+                            severity=item_data.get('severity', 'moderate'),
+                            status=item_data.get('status', 'active'),
+                            current_treatment=item_data.get('current_treatment'),
+                            managing_doctor=item_data.get('managing_doctor'),
+                            last_review_date=item_data.get('last_review_date'),
+                            next_review_date=item_data.get('next_review_date'),
+                            notes=item_data.get('notes')
+                        )
+                        updated_item_ids.add(new_item.id)
+
+                # Delete items that were not included in the update
+                for item_id, item in existing_items.items():
+                    if item_id not in updated_item_ids:
+                        item.delete()
+
+            # Return updated instance
+            serializer = self.get_serializer(instance)
+            return Response(serializer.data)
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class ChronicConditionItemViewSet(viewsets.ModelViewSet):
+    queryset = ChronicConditionItem.objects.all()
+    serializer_class = ChronicConditionItemSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class FamilyMedicalHistoryViewSet(viewsets.ModelViewSet):
+    queryset = FamilyMedicalHistory.objects.all()
+    serializer_class = FamilyMedicalHistorySerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['post'])
+    def bulk_create(self, request):
+        """
+        Bulk create family medical history items.
+        Expected payload: {
+            "patient_id": int,
+            "doctor_id": int,
+            "items": [
+                {
+                    "relationship": str,
+                    "condition": str,
+                    "age_of_onset": int (optional),
+                    "is_deceased": bool,
+                    "cause_of_death": str (optional),
+                    "notes": str (optional)
+                }
+            ]
+        }
+        """
+        try:
+            # Validate required fields
+            patient_id = request.data.get('patient_id')
+            doctor_id = request.data.get('doctor_id')
+            items = request.data.get('items', [])
+
+            if not patient_id:
+                return Response(
+                    {'error': 'patient_id is required'}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            if not doctor_id:
+                return Response(
+                    {'error': 'doctor_id is required'}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            if not items:
+                return Response(
+                    {'error': 'items list cannot be empty'}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Get patient
+            try:
+                patient = Patient.objects.get(id=patient_id)
+            except Patient.DoesNotExist:
+                return Response(
+                    {'error': 'Patient not found'}, 
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            # Get doctor
+            try:
+                doctor = User.objects.get(id=doctor_id, role='doctor')
+            except User.DoesNotExist:
+                return Response(
+                    {'error': 'Doctor not found'}, 
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            # Create the family medical history record
+            family_history = FamilyMedicalHistory.objects.create(
+                patient=patient,
+                doctor=doctor
+            )
+
+            # Create family history items
+            family_history_items = []
+            for item_data in items:
+                family_history_item = FamilyMedicalHistoryItem.objects.create(
+                    family_history=family_history,
+                    relationship=item_data.get('relationship'),
+                    condition=item_data.get('condition'),
+                    age_of_onset=item_data.get('age_of_onset'),
+                    is_deceased=item_data.get('is_deceased', False),
+                    cause_of_death=item_data.get('cause_of_death'),
+                    notes=item_data.get('notes')
+                )
+                family_history_items.append(family_history_item)
+
+            # Serialize and return the created family history
+            serializer = self.get_serializer(family_history)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            return Response(
+                {'error': f'Error creating family medical history: {str(e)}'}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    def update(self, request, *args, **kwargs):
+        """
+        Update family medical history with items.
+        Expected payload: {
+            "patient": int,
+            "doctor": int,
+            "items": [
+                {
+                    "relationship": str,
+                    "condition": str,
+                    "age_of_onset": int (optional),
+                    "is_deceased": bool,
+                    "cause_of_death": str (optional),
+                    "notes": str (optional)
+                }
+            ]
+        }
+        """
+        try:
+            family_history = self.get_object()
+
+            # Update the family history record
+            patient_id = request.data.get('patient')
+            doctor_id = request.data.get('doctor')
+
+            if patient_id:
+                try:
+                    patient = Patient.objects.get(id=patient_id)
+                    family_history.patient = patient
+                except Patient.DoesNotExist:
+                    return Response(
+                        {'error': 'Patient not found'}, 
+                        status=status.HTTP_404_NOT_FOUND
+                    )
+
+            if doctor_id:
+                try:
+                    doctor = User.objects.get(id=doctor_id, role='doctor')
+                    family_history.doctor = doctor
+                except User.DoesNotExist:
+                    return Response(
+                        {'error': 'Doctor not found'}, 
+                        status=status.HTTP_404_NOT_FOUND
+                    )
+
+            family_history.save()
+
+            # Handle items if provided
+            items = request.data.get('items', [])
+            if items:
+                # Delete existing items
+                family_history.items.all().delete()
+
+                # Create new items
+                for item_data in items:
+                    FamilyMedicalHistoryItem.objects.create(
+                        family_history=family_history,
+                        relationship=item_data.get('relationship'),
+                        condition=item_data.get('condition'),
+                        age_of_onset=item_data.get('age_of_onset'),
+                        is_deceased=item_data.get('is_deceased', False),
+                        cause_of_death=item_data.get('cause_of_death'),
+                        notes=item_data.get('notes')
+                    )
+
+            # Serialize and return the updated family history
+            serializer = self.get_serializer(family_history)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response(
+                {'error': f'Error updating family medical history: {str(e)}'}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class FamilyMedicalHistoryItemViewSet(viewsets.ModelViewSet):
+    queryset = FamilyMedicalHistoryItem.objects.all()
+    serializer_class = FamilyMedicalHistoryItemSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class MedicalRecordViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    Read-only view for a patient's complete medical record, aggregating related data.
+    Combines appointments, prescriptions, lab results, allergies, chronic conditions,
+    surgical history, family history, vital signs, and hospital information.
+    """
+    queryset = Patient.objects.all()
+    serializer_class = MedicalRecordSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        """Optimize queryset with prefetching for better performance"""
+        return Patient.objects.prefetch_related(
+            'patient_appointments__doctor',
+            'patient_appointments__service_type',
+            'patient_appointments__status',
+            'patient_prescriptions__medications',
+            'patient_lab_results__lab_result_items',
+            'patient_allergies__allergy_items',
+            'chronic_conditions__items',
+            'surgical_histories__items',
+            'family_histories__items',
+            'vital_signs',
+            'insurance_policies'
+        )
+
+    @action(detail=False, methods=['get'])
+    def by_doctor(self, request):
+        """Get medical records for patients treated by a specific doctor"""
+        doctor_id = request.query_params.get('doctor_id')
+        if not doctor_id:
+            return Response(
+                {'error': 'doctor_id parameter is required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            doctor = User.objects.get(id=doctor_id, role='doctor')
+        except User.DoesNotExist:
+            return Response(
+                {'error': 'Doctor not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Get patients who have had appointments, prescriptions, or lab results with this doctor
+        patient_ids = set()
+
+        # From appointments
+        appointment_patients = Patient.objects.filter(
+            patient_appointments__doctor=doctor
+        ).values_list('id', flat=True)
+        patient_ids.update(appointment_patients)
+
+        # From prescriptions
+        prescription_patients = Patient.objects.filter(
+            patient_prescriptions__doctor=doctor
+        ).values_list('id', flat=True)
+        patient_ids.update(prescription_patients)
+
+        # From lab results
+        lab_patients = Patient.objects.filter(
+            patient_lab_results__doctor=doctor
+        ).values_list('id', flat=True)
+        patient_ids.update(lab_patients)
+
+        if patient_ids:
+            queryset = self.get_queryset().filter(id__in=patient_ids)
+            serializer = self.get_serializer(queryset, many=True)
+            return Response(serializer.data)
+        else:
+            return Response([])
+
+        
+    @action(detail=True, methods=['get'])
+    def summary(self, request, pk=None):
+        """Get a summary of the patient's medical record"""
+        try:
+            patient = self.get_object()
+
+            summary = {
+                'patient_info': {
+                    'id': patient.id,
+                    'name': f"{patient.first_name} {patient.last_name}",
+                    'age': self.get_serializer().get_age(patient),
+                    'gender': patient.gender,
+                    'blood_type': patient.blood_type,
+                },
+                'counts': {
+                    'appointments': patient.patient_appointments.count(),
+                    'prescriptions': patient.patient_prescriptions.count(),
+                    'lab_results': patient.patient_lab_results.count(),
+                    'allergies': patient.patient_allergies.count(),
+                    'chronic_conditions': patient.chronic_conditions.count(),
+                    'surgical_procedures': sum(
+                        history.items.count() for history in patient.surgical_histories.all()
+                    ),
+                    'vital_signs': patient.vital_signs.count(),
+                },
+                'recent_activity': {
+                    'last_appointment': None,
+                    'last_prescription': None,
+                    'last_lab_result': None,
+                    'last_vital_signs': None,
+                }
+            }
+
+            # Get recent activity
+            last_appointment = patient.patient_appointments.order_by('-date', '-start_time').first()
+            if last_appointment:
+                summary['recent_activity']['last_appointment'] = {
+                    'date': last_appointment.date,
+                    'doctor': f"{last_appointment.doctor.first_name} {last_appointment.doctor.last_name}",
+                    'service': last_appointment.service_type.name if last_appointment.service_type else None
+                }
+
+            last_prescription = patient.patient_prescriptions.order_by('-prescription_date').first()
+            if last_prescription:
+                summary['recent_activity']['last_prescription'] = {
+                    'date': last_prescription.prescription_date.date(),
+                    'doctor': f"{last_prescription.doctor.first_name} {last_prescription.doctor.last_name}",
+                    'medication_count': last_prescription.medications.count()
+                }
+
+            last_lab = patient.patient_lab_results.order_by('-created_at').first()
+            if last_lab:
+                summary['recent_activity']['last_lab_result'] = {
+                    'date': last_lab.created_at.date(),
+                    'test_code': last_lab.test_code,
+                    'item_count': last_lab.lab_result_items.count()
+                }
+
+            last_vitals = patient.vital_signs.order_by('-measurement_date').first()
+            if last_vitals:
+                summary['recent_activity']['last_vital_signs'] = {
+                    'date': last_vitals.measurement_date.date(),
+                    'recorded_by': f"{last_vitals.recorded_by.first_name} {last_vitals.recorded_by.last_name}" if last_vitals.recorded_by else None
+                }
+
+            return Response(summary)
+
+        except Exception as e:
+            logger.error(f"Error generating medical record summary for patient {pk}: {str(e)}")
+            return Response(
+                {'error': 'Failed to generate summary'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+def _is_request_from_trusted_origin(request) -> bool:
+    """Validate Origin/Referer for CSRF-like protection when using credentialed requests.
+    Only enforced when not DEBUG. Accept if Origin/Referer matches allowed origins.
+    """
+    if settings.DEBUG:
+        # In debug mode, be more lenient but still log for debugging
+        origin = request.META.get('HTTP_ORIGIN', '')
+        referer = request.META.get('HTTP_REFERER', '')
+        logger.info(f"DEBUG mode - Origin check: Origin={origin}, Referer={referer}")
+        return True
+    origin = request.META.get('HTTP_ORIGIN') or ''
+    referer = request.META.get('HTTP_REFERER') or ''
+    allowed = set(getattr(settings, 'CSRF_TRUSTED_ORIGINS', []) + getattr(settings, 'CORS_ALLOWED_ORIGINS', []))
+    # Normalize by stripping trailing slashes
+    def norm(u: str) -> str:
+        return u[:-1] if u.endswith('/') else u
+    origin = norm(origin)
+    referer = norm(referer)
+    allowed = {norm(u) for u in allowed}
+    return (origin and origin in allowed) or (referer and any(referer.startswith(u) for u in allowed))

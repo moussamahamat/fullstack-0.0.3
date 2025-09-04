@@ -1,0 +1,119 @@
+Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+Sidebar.jsx:225 [Sidebar] role: nurse user: {id: 12, email: 'nurse@gmail.com', first_name: 'nurse', last_name: 'nurse', role: 'nurse', …}
+Sidebar.jsx:225 [Sidebar] role: nurse user: {id: 12, email: 'nurse@gmail.com', first_name: 'nurse', last_name: 'nurse', role: 'nurse', …}
+NurseUpdate.jsx:349 Uncaught TypeError: departments.map is not a function
+    at NurseUpdate (NurseUpdate.jsx:349:32)
+    at Object.react_stack_bottom_frame (react-dom_client.js?v=5a94df69:17424:20)
+    at renderWithHooks (react-dom_client.js?v=5a94df69:4206:24)
+    at updateFunctionComponent (react-dom_client.js?v=5a94df69:6619:21)
+    at beginWork (react-dom_client.js?v=5a94df69:7654:20)
+    at runWithFiberInDEV (react-dom_client.js?v=5a94df69:1485:72)
+    at performUnitOfWork (react-dom_client.js?v=5a94df69:10874:82)
+    at workLoopSync (react-dom_client.js?v=5a94df69:10728:43)
+    at renderRootSync (react-dom_client.js?v=5a94df69:10711:13)
+    at performWorkOnRoot (react-dom_client.js?v=5a94df69:10359:46)
+NurseUpdate @ NurseUpdate.jsx:349
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooks @ react-dom_client.js?v=5a94df69:4206
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10874
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10359
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<NurseUpdate>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+NurseList @ NurseList.jsx:592
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10874
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10359
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<NurseList>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+App @ App.jsx:346
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10874
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performWorkOnRootViaSchedulerTask @ react-dom_client.js?v=5a94df69:11623
+performWorkUntilDeadline @ react-dom_client.js?v=5a94df69:36
+<App>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+(anonymous) @ main.jsx:12Understand this error
+NurseList.jsx:592 An error occurred in the <NurseUpdate> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+defaultOnUncaughtError @ react-dom_client.js?v=5a94df69:6229
+logUncaughtError @ react-dom_client.js?v=5a94df69:6283
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+lane.callback @ react-dom_client.js?v=5a94df69:6311
+callCallback @ react-dom_client.js?v=5a94df69:4097
+commitCallbacks @ react-dom_client.js?v=5a94df69:4109
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1487
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9029
+flushLayoutEffects @ react-dom_client.js?v=5a94df69:11174
+commitRoot @ react-dom_client.js?v=5a94df69:11080
+commitRootWhenReady @ react-dom_client.js?v=5a94df69:10512
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10457
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<NurseUpdate>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+NurseList @ NurseList.jsx:592
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10874
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10359
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<NurseList>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+App @ App.jsx:346
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10874
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performWorkOnRootViaSchedulerTask @ react-dom_client.js?v=5a94df69:11623
+performWorkUntilDeadline @ react-dom_client.js?v=5a94df69:36
+<App>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+(anonymous) @ main.jsx:12Understand this warning

@@ -1,0 +1,57 @@
+[Sidebar] role: admin user: Object
+Sidebar.jsx:173 [Sidebar] role: admin user: Object
+pdfExport.js:352 PDF Export - Available data sections:
+pdfExport.js:355 ✓ prescriptions: 1 items
+pdfExport.js:355 ✓ appointments: 3 items
+pdfExport.js:355 ✓ lab_results: 1 items
+pdfExport.js:355 ✓ allergies: 1 items
+pdfExport.js:355 ✓ chronic_conditions: 1 items
+pdfExport.js:355 ✓ surgical_history: 1 items
+pdfExport.js:355 ✓ vital_signs: 1 items
+pdfExport.js:355 ✓ family_history: 1 items
+pdfExport.js:359 ✓ insurance_provider: Available
+pdfExport.js:417 Of the table content, 142 units width could not fit page
+calculateWidths @ jspdf-autotable.js?v=5a94df69:1033
+createTable @ jspdf-autotable.js?v=5a94df69:1262
+autoTable @ jspdf-autotable.js?v=5a94df69:1872
+exportDetailedMedicalRecordToPDF @ pdfExport.js:417
+(anonymous) @ MedicalRecordDetail.jsx:249
+executeDispatch @ react-dom_client.js?v=5a94df69:11736
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+processDispatchQueue @ react-dom_client.js?v=5a94df69:11772
+(anonymous) @ react-dom_client.js?v=5a94df69:12182
+batchedUpdates$1 @ react-dom_client.js?v=5a94df69:2628
+dispatchEventForPluginEventSystem @ react-dom_client.js?v=5a94df69:11877
+dispatchEvent @ react-dom_client.js?v=5a94df69:14792
+dispatchDiscreteEvent @ react-dom_client.js?v=5a94df69:14773Understand this warning
+pdfExport.js:910 Of the table content, 107 units width could not fit page
+calculateWidths @ jspdf-autotable.js?v=5a94df69:1033
+createTable @ jspdf-autotable.js?v=5a94df69:1262
+autoTable @ jspdf-autotable.js?v=5a94df69:1872
+exportDetailedMedicalRecordToPDF @ pdfExport.js:910
+(anonymous) @ MedicalRecordDetail.jsx:249
+executeDispatch @ react-dom_client.js?v=5a94df69:11736
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+processDispatchQueue @ react-dom_client.js?v=5a94df69:11772
+(anonymous) @ react-dom_client.js?v=5a94df69:12182
+batchedUpdates$1 @ react-dom_client.js?v=5a94df69:2628
+dispatchEventForPluginEventSystem @ react-dom_client.js?v=5a94df69:11877
+dispatchEvent @ react-dom_client.js?v=5a94df69:14792
+dispatchDiscreteEvent @ react-dom_client.js?v=5a94df69:14773Understand this warning
+client:865 [vite] server connection lost. Polling for restart...
+client:938 Refused to create a worker from 'blob:https://f0c86c2f-a0d0-4213-a673-fbc304e53193-00-zinyxgmuxii3.janeway.replit.dev/439a714a-8dda-4200-b21c-028702147297' because it violates the following Content Security Policy directive: "script-src 'self' 'unsafe-eval'". Note that 'worker-src' was not explicitly set, so 'script-src' is used as a fallback.
+
+waitForSuccessfulPing @ client:938Understand this error
+client:938 Uncaught (in promise) SecurityError: Failed to construct 'SharedWorker': Access to the script at 'blob:https://f0c86c2f-a0d0-4213-a673-fbc304e53193-00-zinyxgmuxii3.janeway.replit.dev/439a714a-8dda-4200-b21c-028702147297' is denied by the document's Content Security Policy.
+    at waitForSuccessfulPing (client:938:23)
+    at handleMessage (client:869:12)Understand this error
+pdfExport.js:360 PDF Export - Available data sections:
+pdfExport.js:363 ✓ prescriptions: 1 items
+pdfExport.js:363 ✓ appointments: 3 items
+pdfExport.js:363 ✓ lab_results: 1 items
+pdfExport.js:363 ✓ allergies: 1 items
+pdfExport.js:363 ✓ chronic_conditions: 1 items
+pdfExport.js:363 ✓ surgical_history: 1 items
+pdfExport.js:363 ✓ vital_signs: 1 items
+pdfExport.js:363 ✓ family_history: 1 items
+pdfExport.js:367 ✓ insurance_provider: Available

@@ -1,0 +1,116 @@
+ReferenceError: surgery is not defined
+    at MedicalRecordDetail.jsx:718:59
+    at Array.map (<anonymous>)
+    at MedicalRecordDetail.jsx:679:38
+    at Array.map (<anonymous>)
+    at MedicalRecordDetail (MedicalRecordDetail.jsx:678:55)
+    at Object.react_stack_bottom_frame (react-dom_client.js?v=5a94df69:17424:20)
+    at renderWithHooks (react-dom_client.js?v=5a94df69:4206:24)
+    at updateFunctionComponent (react-dom_client.js?v=5a94df69:6619:21)
+    at beginWork (react-dom_client.js?v=5a94df69:7654:20)
+    at runWithFiberInDEV (react-dom_client.js?v=5a94df69:1485:72)
+
+The above error occurred in the <MedicalRecordDetail> component.
+
+React will try to recreate this component tree from scratch using the error boundary you provided, ErrorBoundary.
+
+defaultOnCaughtError @ react-dom_client.js?v=5a94df69:6264
+logCaughtError @ react-dom_client.js?v=5a94df69:6296
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+update.callback @ react-dom_client.js?v=5a94df69:6329
+callCallback @ react-dom_client.js?v=5a94df69:4097
+commitCallbacks @ react-dom_client.js?v=5a94df69:4109
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+commitClassCallbacks @ react-dom_client.js?v=5a94df69:8543
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9011
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9096
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9045
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9045
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9096
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9096
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9096
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9096
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9096
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9096
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:8956
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9096
+recursivelyTraverseLayoutEffects @ react-dom_client.js?v=5a94df69:9682
+commitLayoutEffectOnFiber @ react-dom_client.js?v=5a94df69:9016
+flushLayoutEffects @ react-dom_client.js?v=5a94df69:11174
+commitRoot @ react-dom_client.js?v=5a94df69:11080
+commitRootWhenReady @ react-dom_client.js?v=5a94df69:10512
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10457
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<MedicalRecordDetail>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+MedicalRecordList @ MedicalRecordList.jsx:409
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10359
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<MedicalRecordList>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+App @ App.jsx:540
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performWorkOnRootViaSchedulerTask @ react-dom_client.js?v=5a94df69:11623
+performWorkUntilDeadline @ react-dom_client.js?v=5a94df69:36
+<App>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+(anonymous) @ main.jsx:12Understand this error

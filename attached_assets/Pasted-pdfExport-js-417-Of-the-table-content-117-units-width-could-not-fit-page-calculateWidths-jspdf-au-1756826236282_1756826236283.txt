@@ -1,0 +1,67 @@
+pdfExport.js:417 Of the table content, 117 units width could not fit page
+calculateWidths @ jspdf-autotable.js?v=5a94df69:1033
+createTable @ jspdf-autotable.js?v=5a94df69:1262
+autoTable @ jspdf-autotable.js?v=5a94df69:1872
+exportDetailedMedicalRecordToPDF @ pdfExport.js:417
+(anonymous) @ MedicalRecordDetail.jsx:249
+executeDispatch @ react-dom_client.js?v=5a94df69:11736
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+processDispatchQueue @ react-dom_client.js?v=5a94df69:11772
+(anonymous) @ react-dom_client.js?v=5a94df69:12182
+batchedUpdates$1 @ react-dom_client.js?v=5a94df69:2628
+dispatchEventForPluginEventSystem @ react-dom_client.js?v=5a94df69:11877
+dispatchEvent @ react-dom_client.js?v=5a94df69:14792
+dispatchDiscreteEvent @ react-dom_client.js?v=5a94df69:14773
+<button>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+MedicalRecordDetail @ MedicalRecordDetail.jsx:448
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<MedicalRecordDetail>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+MedicalRecordList @ MedicalRecordList.jsx:409
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<MedicalRecordList>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+App @ App.jsx:540
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performWorkOnRootViaSchedulerTask @ react-dom_client.js?v=5a94df69:11623
+performWorkUntilDeadline @ react-dom_client.js?v=5a94df69:36
+<App>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+(anonymous) @ main.jsx:12Understand this warning
+pdfExport.js:910 Of the table content, 67 units width could not fit page

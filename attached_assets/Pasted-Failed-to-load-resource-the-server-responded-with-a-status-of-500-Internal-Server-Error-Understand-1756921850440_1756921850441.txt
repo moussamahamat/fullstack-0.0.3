@@ -1,0 +1,45 @@
+Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+NurseUpdate.jsx:146 Update failed: Object
+handleSubmit @ NurseUpdate.jsx:146Understand this error
+baseQuery.js:126  PATCH https://f0c86c2f-a0d0-4213-a673-fbc304e53193-00-zinyxgmuxii3.janeway.replit.dev/api/users/13/ 500 (Internal Server Error)
+defaultFetchFn @ chunk-FFEWUSPH.js?v=5a94df69:124
+(anonymous) @ chunk-FFEWUSPH.js?v=5a94df69:222
+await in (anonymous)
+(anonymous) @ baseQuery.js:126
+run @ baseQuery.js:92
+(anonymous) @ baseQuery.js:109
+schedule @ baseQuery.js:88
+(anonymous) @ baseQuery.js:126
+executeRequest @ chunk-FFEWUSPH.js?v=5a94df69:854
+executeEndpoint @ chunk-FFEWUSPH.js?v=5a94df69:943
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:2587
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:2621
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1710
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1968
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1801
+dispatch @ chunk-KFHCXUJH.js?v=5a94df69:348
+(anonymous) @ chunk-FFEWUSPH.js?v=5a94df69:612
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1710
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1968
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1801
+(anonymous) @ @reduxjs_toolkit_query_react.js?v=5a94df69:548
+handleSubmit @ NurseUpdate.jsx:140
+executeDispatch @ react-dom_client.js?v=5a94df69:11736
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+processDispatchQueue @ react-dom_client.js?v=5a94df69:11772
+(anonymous) @ react-dom_client.js?v=5a94df69:12182
+batchedUpdates$1 @ react-dom_client.js?v=5a94df69:2628
+dispatchEventForPluginEventSystem @ react-dom_client.js?v=5a94df69:11877
+dispatchEvent @ react-dom_client.js?v=5a94df69:14792
+dispatchDiscreteEvent @ react-dom_client.js?v=5a94df69:14773Understand this error
+NurseUpdate.jsx:146 Update failed: {status: 'PARSING_ERROR', originalStatus: 500, data: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta ht…atus code.\n    </p>\n  </footer>\n\n</body>\n</html>\n', error: `SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON`}
+handleSubmit @ NurseUpdate.jsx:146
+await in handleSubmit
+executeDispatch @ react-dom_client.js?v=5a94df69:11736
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+processDispatchQueue @ react-dom_client.js?v=5a94df69:11772
+(anonymous) @ react-dom_client.js?v=5a94df69:12182
+batchedUpdates$1 @ react-dom_client.js?v=5a94df69:2628
+dispatchEventForPluginEventSystem @ react-dom_client.js?v=5a94df69:11877
+dispatchEvent @ react-dom_client.js?v=5a94df69:14792
+dispatchDiscreteEvent @ react-dom_client.js?v=5a94df69:14773Understand this error

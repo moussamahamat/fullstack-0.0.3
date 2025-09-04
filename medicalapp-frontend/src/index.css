@@ -1,0 +1,830 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global form input styling */
+@layer components {
+  /* Global emerald button utilities */
+  .btn-emerald {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium text-white
+           bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-emerald-outline {
+    @apply inline-flex items-center justify-center px-3 py-2 rounded-lg font-medium
+           border border-emerald-300 text-emerald-700 bg-white hover:bg-emerald-50
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .icon-btn-emerald {
+    @apply p-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all duration-200;
+  }
+  /* Reusable Primary Button */
+  .btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 
+           hover:from-gray-700 hover:to-gray-800 text-white text-sm font-semibold
+           rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 
+           transition-all duration-200 shadow-lg hover:shadow-xl
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    min-height: 48px;
+  }
+  /* Standard Professional Form Input */
+  .form-input-professional {
+    @apply w-full px-4 py-3 border border-gray-300 rounded-xl 
+           bg-white text-gray-900 placeholder-gray-400 text-sm
+           focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500
+           hover:border-gray-400 transition-all duration-300
+           shadow-sm hover:shadow-md;
+    min-width: 0;
+    height: 48px; /* Standardized height */
+  }
+
+  /* Form input with icon padding */
+  .form-input-with-icon {
+    @apply form-input-professional pl-12;
+  }
+
+  /* Form input error state */
+  .form-input-error {
+    @apply border-red-300 focus:ring-red-500 focus:border-red-500 bg-red-50
+           hover:border-red-400;
+  }
+
+  /* Form input success state */
+  .form-input-success {
+    @apply border-emerald-300 focus:ring-emerald-500 focus:border-emerald-500 bg-emerald-50
+           hover:border-emerald-400;
+  }
+
+  /* Textarea professional styling */
+  .form-textarea-professional {
+    @apply w-full px-4 py-3 border border-gray-300 rounded-xl 
+           bg-white text-gray-900 placeholder-gray-400 text-sm
+           focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500
+           hover:border-gray-400 transition-all duration-300
+           shadow-sm hover:shadow-md resize-none;
+    min-width: 0;
+    min-height: 96px; /* Consistent minimum height for textareas */
+  }
+
+  /* Select professional styling */
+  .form-select-professional {
+    @apply w-full px-4 py-3 border border-gray-300 rounded-xl 
+           bg-white text-gray-900 text-sm
+           focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500
+           hover:border-gray-400 transition-all duration-300
+           shadow-sm hover:shadow-md;
+    min-width: 0;
+    height: 48px; /* Standardized height */
+  }
+
+  /* File input professional styling */
+  .form-file-professional {
+    @apply w-full text-sm border border-gray-300 rounded-xl 
+           bg-white text-gray-900
+           focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500
+           hover:border-gray-400 transition-all duration-300
+           file:mr-4 file:py-3 file:px-6 file:rounded-l-xl file:border-0
+           file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700
+           hover:file:bg-emerald-100 file:transition-all file:duration-200
+           shadow-sm hover:shadow-md;
+    min-width: 0;
+    height: 48px; /* Standardized height */
+  }
+
+  /* Form label styling */
+  .form-label-professional {
+    @apply block text-sm font-semibold text-gray-700 mb-2;
+  }
+
+  /* Required field indicator */
+  .form-required {
+    @apply text-emerald-600 font-bold;
+  }
+
+  /* Form error message styling */
+  .form-error-professional {
+    @apply text-red-600 text-sm font-medium mt-2 flex items-center gap-2;
+  }
+
+  /* Form success message styling */
+  .form-success-professional {
+    @apply text-emerald-600 text-sm font-medium mt-2 flex items-center gap-2;
+  }
+
+  /* Form help text */
+  .form-help-text {
+    @apply text-gray-500 text-sm mt-1;
+  }
+
+  /* Form section container */
+  .form-section-professional {
+    @apply bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl p-6 mb-6 border border-emerald-100;
+  }
+
+  /* Form grid layouts */
+  .form-grid-2 {
+    @apply grid grid-cols-1 lg:grid-cols-2 gap-6;
+  }
+
+  .form-grid-3 {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  }
+
+  /* Button professional styling */
+  .btn-primary-professional {
+    @apply px-6 py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 
+           hover:from-emerald-700 hover:to-emerald-800 text-white text-sm font-semibold
+           rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 
+           transition-all duration-200 shadow-lg hover:shadow-xl
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    min-height: 48px;
+  }
+
+  .btn-secondary-professional {
+    @apply px-6 py-3 bg-white border border-gray-300 text-gray-700 text-sm font-semibold
+           rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 
+           transition-all duration-200 shadow-sm hover:shadow-md;
+    min-height: 48px;
+  }
+
+  /* Dropdown professional styling */
+  .dropdown-professional {
+    @apply absolute z-30 mt-1 w-full bg-white border border-gray-200 rounded-xl 
+           shadow-xl max-h-64 overflow-hidden;
+  }
+
+  .dropdown-item-professional {
+    @apply w-full px-4 py-3 text-left transition-colors border-b border-gray-50 
+           last:border-b-0 hover:bg-emerald-50 cursor-pointer;
+  }
+
+  /* Form container professional */
+  .form-container-professional {
+    @apply bg-white w-full max-w-4xl max-h-[calc(100vh-4rem)] rounded-2xl shadow-2xl 
+           flex flex-col overflow-hidden animate-fade-in duration-300 
+           border border-gray-100;
+  }
+
+  /* Modal header professional */
+  .modal-header-professional {
+    @apply relative bg-white text-gray-900 px-6 py-4 flex-shrink-0 border-b border-gray-200;
+  }
+
+  /* Modal content professional */
+  .modal-content-professional {
+    @apply flex-1 overflow-y-auto px-6 py-6;
+  }
+
+  /* Modal footer professional */
+  .modal-footer-professional {
+    @apply bg-gray-50 border-t border-gray-200 px-6 py-4 flex-shrink-0;
+  }
+
+  /* Icon in input positioning */
+  .input-icon-left {
+    @apply absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none;
+  }
+
+  .input-icon-right {
+    @apply absolute right-3 top-1/2 transform -translate-y-1/2;
+  }
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply text-gray-700 leading-relaxed bg-gray-50 min-h-screen;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  #root {
+    @apply min-h-screen bg-inherit;
+  }
+
+  h1 {
+    @apply text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight leading-tight;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.75rem;
+  }
+
+  h2 {
+    @apply text-xl lg:text-2xl font-semibold text-gray-800 tracking-tight leading-tight;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.625rem;
+  }
+
+  h3 {
+    @apply text-lg lg:text-xl font-medium text-gray-800 leading-tight;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.5rem;
+  }
+
+  h4 {
+    @apply text-base lg:text-lg font-medium text-gray-700 leading-snug;
+    font-weight: 500;
+    margin-bottom: 0.375rem;
+  }
+
+  h5 {
+    @apply text-sm lg:text-base font-medium text-gray-700 leading-snug;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  p {
+    @apply text-sm lg:text-base text-gray-600 leading-relaxed;
+    margin-bottom: 0.75rem;
+  }
+
+  a {
+    @apply text-blue-600 hover:text-blue-700 transition-colors duration-200;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  /* Form Elements */
+  input, textarea, select {
+    @apply text-sm lg:text-base;
+    font-weight: 400;
+  }
+
+  /* Button Typography */
+  button {
+    @apply text-sm lg:text-base font-medium;
+    letter-spacing: 0.01em;
+  }
+
+  /* Table Typography */
+  table {
+    @apply text-sm;
+  }
+
+  th {
+    @apply text-xs lg:text-sm font-semibold text-gray-700 uppercase tracking-wide;
+    letter-spacing: 0.05em;
+  }
+
+  td {
+    @apply text-sm lg:text-base text-gray-600;
+  }
+
+  /* Professional spacing utilities */
+  .space-y-professional > * + * {
+    margin-top: 1.25rem;
+  }
+
+  .space-y-tight > * + * {
+    margin-top: 0.75rem;
+  }
+
+  .space-y-loose > * + * {
+    margin-top: 2rem;
+  }
+}
+
+@layer components {
+  /* Professional Card Component */
+  .card-professional {
+    @apply bg-white rounded-xl shadow-sm border border-gray-200 p-6 lg:p-8;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  }
+
+  .card-professional-sm {
+    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-4 lg:p-6;
+  }
+
+  /* Enhanced Professional Form Styling */
+  /* This section is now managed by the global form input styling above */
+
+  .form-label-professional {
+    @apply block text-sm lg:text-base font-semibold text-gray-800 mb-3;
+  }
+
+  .form-group-professional {
+    @apply space-y-3 mb-6 w-full;
+  }
+
+  .form-container-professional {
+    @apply bg-white rounded-2xl shadow-lg border border-gray-100 p-8 lg:p-10 w-full;
+  }
+
+  .form-section-professional {
+    @apply bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl p-6 mb-8 border border-emerald-100;
+  }
+
+  .form-section-title {
+    @apply text-lg font-bold text-gray-900 mb-4 flex items-center gap-3;
+  }
+
+  /* Form Elements are now handled by the global styles */
+
+  .form-error-professional {
+    @apply text-red-600 text-sm font-medium mt-2 flex items-center gap-2;
+  }
+
+  .form-help-text {
+    @apply text-gray-500 text-sm mt-2;
+  }
+
+  /* Standard Form Input Classes - these are now aliases to professional styles */
+  .form-input-standard {
+    @apply form-input-professional;
+  }
+
+  .form-input-error {
+    @apply form-input-professional border-red-300 focus:ring-red-500 focus:border-red-500 bg-red-50;
+  }
+
+  .form-input-success {
+    @apply form-input-professional border-emerald-300 focus:ring-emerald-500 focus:border-emerald-500 bg-emerald-50;
+  }
+
+  /* Professional Button Styles */
+  .btn-primary-professional {
+    @apply inline-flex items-center justify-center px-6 py-3 text-sm lg:text-base font-medium
+           text-white bg-emerald-600 border border-transparent rounded-lg
+           hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500
+           transition-all duration-200 shadow-sm;
+  }
+
+  .btn-secondary-professional {
+    @apply inline-flex items-center justify-center px-6 py-3 text-sm lg:text-base font-medium
+           text-gray-700 bg-white border border-gray-300 rounded-lg
+           hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500
+           transition-all duration-200 shadow-sm;
+  }
+
+  .btn-success-professional {
+    @apply inline-flex items-center justify-center px-6 py-3 text-sm lg:text-base font-medium
+           text-white bg-emerald-600 border border-transparent rounded-lg
+           hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500
+           transition-all duration-200 shadow-sm;
+  }
+
+  .btn-danger-professional {
+    @apply inline-flex items-center justify-center px-6 py-3 text-sm lg:text-base font-medium
+           text-white bg-red-600 border border-transparent rounded-lg
+           hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500
+           transition-all duration-200 shadow-sm;
+  }
+
+  /* Professional Table Styling */
+  .table-professional {
+    @apply w-full bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  }
+
+  .table-professional thead {
+    @apply bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200;
+  }
+
+  .table-professional th {
+    @apply px-4 lg:px-6 py-4 text-left text-xs lg:text-sm font-semibold text-gray-800 uppercase tracking-wider;
+    @apply transition-all duration-200 ease-in-out;
+  }
+
+  .table-professional th:first-child {
+    @apply rounded-tl-xl;
+  }
+
+  .table-professional th:last-child {
+    @apply rounded-tr-xl;
+  }
+
+  .table-professional td {
+    @apply px-4 lg:px-6 py-4 text-sm lg:text-base text-gray-700 border-t border-gray-100;
+    @apply transition-all duration-200 ease-in-out;
+  }
+
+  .table-professional tbody tr {
+    @apply transition-all duration-200 ease-in-out;
+  }
+
+  .table-professional tbody tr:hover {
+    @apply bg-emerald-50/50 shadow-sm transform-gpu;
+  }
+
+  .table-professional tbody tr:last-child td:first-child {
+    @apply rounded-bl-xl;
+  }
+
+  .table-professional tbody tr:last-child td:last-child {
+    @apply rounded-br-xl;
+  }
+
+  /* Responsive Table Utilities */
+  .table-responsive {
+    @apply overflow-x-auto scrollbar-professional;
+  }
+
+  .table-cell-truncate {
+    @apply max-w-[150px] lg:max-w-[200px] truncate overflow-hidden whitespace-nowrap;
+  }
+
+  .table-cell-wrap {
+    @apply max-w-[200px] lg:max-w-[300px] break-words;
+  }
+
+  /* Professional Table Actions */
+  .table-actions {
+    @apply flex items-center justify-end gap-1 lg:gap-2;
+  }
+
+  .table-action-btn {
+    @apply p-2 rounded-lg transition-all duration-200 transform hover:scale-105;
+    @apply border border-transparent hover:border-current/20;
+    @apply focus:outline-none focus:ring-2 focus:ring-current/20 focus:ring-offset-2;
+  }
+
+  .table-action-view {
+    @apply text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50;
+  }
+
+  .table-action-edit {
+    @apply text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50;
+  }
+
+  .table-action-delete {
+    @apply text-red-600 hover:text-red-800 hover:bg-red-50;
+  }
+
+  .table-action-download {
+    @apply text-purple-600 hover:text-purple-800 hover:bg-purple-50;
+  }
+
+  /* Professional Status Indicators */
+  .status-indicator {
+    @apply inline-flex items-center font-medium rounded-full border transition-all duration-200;
+    @apply shadow-sm hover:shadow-md px-3 py-1.5 text-xs lg:text-sm;
+  }
+
+  .status-active {
+    @apply bg-emerald-100 text-emerald-800 border-emerald-200;
+  }
+
+  .status-inactive {
+    @apply bg-gray-100 text-gray-800 border-gray-200;
+  }
+
+  .status-pending {
+    @apply bg-amber-100 text-amber-800 border-amber-200;
+  }
+
+  .status-urgent {
+    @apply bg-red-100 text-red-800 border-red-200;
+  }
+
+  .status-completed {
+    @apply bg-blue-100 text-blue-800 border-blue-200;
+  }
+
+  /* Responsive Table Headers */
+  @media (max-width: 768px) {
+    .table-professional th {
+      @apply px-3 py-3 text-xs;
+    }
+
+    .table-professional td {
+      @apply px-3 py-3 text-sm;
+    }
+
+    .table-cell-truncate {
+      @apply max-w-[100px];
+    }
+
+    .table-actions {
+      @apply gap-1;
+    }
+
+    .table-action-btn {
+      @apply p-1.5;
+    }
+  }
+
+  /* Enhanced Table Pagination */
+  .table-pagination {
+    @apply flex flex-col lg:flex-row items-center justify-between gap-4;
+    @apply px-4 lg:px-6 py-4 bg-gray-50/50 border-t border-gray-200;
+  }
+
+  .pagination-info {
+    @apply text-sm font-medium text-gray-700 whitespace-nowrap;
+  }
+
+  .pagination-controls {
+    @apply flex items-center gap-1;
+  }
+
+  .pagination-btn {
+    @apply p-2 rounded-lg border border-gray-300 bg-white text-gray-700;
+    @apply hover:bg-gray-50 hover:border-gray-400 transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .pagination-btn-active {
+    @apply bg-blue-600 text-white border-blue-600 hover:bg-blue-700;
+  }
+
+  /* Professional Status Badges */
+  .status-badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs lg:text-sm font-medium;
+  }
+
+  .status-success {
+    @apply bg-emerald-100 text-emerald-800;
+  }
+
+  .status-warning {
+    @apply bg-amber-100 text-amber-800;
+  }
+
+  .status-error {
+    @apply bg-red-100 text-red-800;
+  }
+
+  .status-info {
+    @apply bg-blue-100 text-blue-800;
+  }
+
+  /* Professional Layout Spacing */
+  .layout-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-spacing {
+    @apply py-8 lg:py-12;
+  }
+
+  .content-spacing {
+    @apply space-y-6 lg:space-y-8;
+  }
+
+  /* Enhanced Detail Page Styling */
+  .detail-container-professional {
+    @apply bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden;
+  }
+
+  .detail-header-professional {
+    @apply bg-gradient-to-r from-emerald-600 to-green-700 text-white p-8;
+  }
+
+  .detail-content-professional {
+    @apply p-8 lg:p-10 space-y-8;
+  }
+
+  .detail-section-professional {
+    @apply bg-gradient-to-r from-gray-50 to-emerald-50 rounded-xl p-6 border border-gray-200;
+  }
+
+  .detail-info-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  }
+
+  .detail-info-item {
+    @apply space-y-2;
+  }
+
+  .detail-info-label {
+    @apply text-sm font-semibold text-gray-600 uppercase tracking-wider;
+  }
+
+  .detail-info-value {
+    @apply text-base font-medium text-gray-900;
+  }
+
+  .detail-navigation-professional {
+    @apply flex flex-wrap gap-2 mb-6 p-4 bg-gray-50 rounded-xl border border-gray-200;
+  }
+
+  .detail-nav-button {
+    @apply px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200
+           border border-transparent flex items-center gap-2;
+  }
+
+  .detail-nav-button-active {
+    @apply bg-emerald-600 text-white border-emerald-600 shadow-md;
+  }
+
+  .detail-nav-button-inactive {
+    @apply bg-white text-gray-600 border-gray-300 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-300;
+  }
+
+  .detail-badge-professional {
+    @apply inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold
+           border shadow-sm transition-all duration-200;
+  }
+
+  .detail-timeline-item {
+    @apply bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-all duration-200;
+  }
+
+  .detail-action-buttons {
+    @apply flex items-center gap-3 flex-wrap;
+  }
+
+  .detail-modal-professional {
+    @apply bg-white rounded-2xl shadow-2xl border border-gray-100 max-h-[95vh] overflow-hidden;
+  }
+}
+
+/* Calendar customization with professional styling */
+.react-calendar {
+  @apply w-full bg-white rounded-lg shadow-sm border border-gray-200 p-6;
+  font-family: 'Inter', sans-serif;
+}
+
+.react-calendar__tile {
+  @apply text-sm lg:text-base rounded-md hover:bg-blue-50 transition-all duration-200;
+  padding: 0.75rem 0.5rem;
+}
+
+.react-calendar__tile--active {
+  @apply bg-blue-600 text-white;
+}
+
+.react-calendar__tile--now {
+  @apply bg-blue-100 font-semibold text-blue-800;
+}
+
+.react-calendar__navigation button {
+  @apply text-gray-700 hover:text-blue-600 font-medium text-base lg:text-lg;
+}
+
+.react-calendar__month-view__weekdays {
+  @apply text-gray-500 uppercase text-xs lg:text-sm mb-3 font-semibold tracking-wide;
+}
+
+/* Professional animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Professional focus states */
+.focus-professional:focus {
+  @apply outline-none ring-2 ring-blue-500 ring-offset-2;
+}
+
+/* Professional scrollbar */
+.scrollbar-professional::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-professional::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+
+.scrollbar-professional::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded-full;
+}
+
+.scrollbar-professional::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400;
+}
+
+/* Enhanced loading animations for better UX */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
+}
+
+/* Custom animation classes */
+.animate-fadeInUp {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.animate-shimmer {
+  animation: shimmer 1.5s ease-in-out infinite;
+  background: linear-gradient(to right, #f6f7f8 8%, #edeef1 18%, #f6f7f8 33%);
+  background-size: 800px 104px;
+}
+
+/* Smooth transitions for better performance */
+.transition-smooth {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced skeleton loading */
+.skeleton-loader {
+  @apply bg-gray-200 rounded animate-pulse;
+}
+
+.skeleton-shimmer {
+  @apply animate-shimmer rounded;
+}
+
+/* Enhanced table hover effects */
+.table-row-hover {
+  @apply hover:bg-gray-50 transition-colors duration-150 cursor-pointer transform hover:scale-[1.01];
+}
+
+/* Card hover animations */
+.card-hover {
+  @apply transition-all duration-200 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98];
+}
+
+/* Performance optimizations */
+.will-change-transform {
+  will-change: transform;
+}
+
+.will-change-opacity {
+  will-change: opacity;
+}
+
+/* Custom scrollbar for better UX */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Additional utility classes for consistency */
+.text-professional {
+  @apply text-gray-900;
+}
+
+.text-muted-professional {
+  @apply text-gray-600;
+}
+
+.text-error-professional {
+  @apply text-red-600;
+}
+
+.text-success-professional {
+  @apply text-emerald-600;
+}
+
+/* Loading spinner professional */
+.spinner-professional {
+  @apply w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin;
+}
+
+/* Card professional styling */
+.card-professional {
+  @apply bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md 
+         transition-all duration-200 p-6;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .form-input-professional,
+  .form-textarea-professional,
+  .form-select-professional,
+  .form-file-professional {
+    @apply text-base; /* Prevent zoom on mobile */
+  }
+}

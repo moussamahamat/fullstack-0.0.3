@@ -1,0 +1,89 @@
+react-dom_client.js?v=5a94df69:17995 Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+Sidebar.jsx:225 [Sidebar] role: nurse user: Object
+Sidebar.jsx:225 [Sidebar] role: nurse user: Object
+workingHoursApi.js:41 Creating working hours with data: {
+  "doctor": 4,
+  "is_active": true,
+  "items": [
+    {
+      "day_of_week": 2,
+      "start_time": "15:00",
+      "end_time": "23:00"
+    }
+  ]
+}
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+workingHoursApi.js:175 Creating working hours override with data: {
+  "doctor": 4,
+  "date": "2025-09-03",
+  "is_day_off": false,
+  "reason": "",
+  "start_time": "03:00",
+  "end_time": "11:00"
+}
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+/api/working-hours/5/:1  Failed to load resource: the server responded with a status of 502 (Bad Gateway)Understand this error
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+AppointmentList.jsx:457 Appointment data: Object
+workingHoursApi.js:175 Creating working hours override with data: {
+  "doctor": 4,
+  "date": "2025-09-03",
+  "is_day_off": false,
+  "reason": "",
+  "start_time": "15:00",
+  "end_time": "23:00"
+}
+/api/working-hours-overrides/:1  Failed to load resource: the server responded with a status of 400 (Bad Request)Understand this error
+WorkingHoursDateOverride.jsx:234 Error with date override operation: Object

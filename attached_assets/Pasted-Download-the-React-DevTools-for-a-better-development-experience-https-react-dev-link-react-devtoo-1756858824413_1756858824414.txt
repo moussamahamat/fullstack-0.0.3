@@ -1,0 +1,95 @@
+Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+Sidebar.jsx:225 [Sidebar] role: nurse user: {id: 12, email: 'nurse@gmail.com', first_name: 'nurse', last_name: 'nurse', role: 'nurse', …}
+Sidebar.jsx:225 [Sidebar] role: nurse user: {id: 12, email: 'nurse@gmail.com', first_name: 'nurse', last_name: 'nurse', role: 'nurse', …}
+workingHoursApi.js:175 Creating working hours override with data: {
+  "doctor": 2,
+  "date": "2025-09-03",
+  "is_day_off": false,
+  "reason": "",
+  "start_time": "13:00",
+  "end_time": "22:00"
+}
+baseQuery.js:126  POST https://f0c86c2f-a0d0-4213-a673-fbc304e53193-00-zinyxgmuxii3.janeway.replit.dev/api/working-hours-overrides/ 400 (Bad Request)
+defaultFetchFn @ chunk-FFEWUSPH.js?v=5a94df69:124
+(anonymous) @ chunk-FFEWUSPH.js?v=5a94df69:222
+await in (anonymous)
+(anonymous) @ baseQuery.js:126
+run @ baseQuery.js:92
+(anonymous) @ baseQuery.js:109
+schedule @ baseQuery.js:88
+(anonymous) @ baseQuery.js:126
+executeRequest @ chunk-FFEWUSPH.js?v=5a94df69:854
+executeEndpoint @ chunk-FFEWUSPH.js?v=5a94df69:943
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:2587
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:2621
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1710
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1968
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1801
+dispatch @ chunk-KFHCXUJH.js?v=5a94df69:348
+(anonymous) @ chunk-FFEWUSPH.js?v=5a94df69:612
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1710
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1968
+(anonymous) @ chunk-KFHCXUJH.js?v=5a94df69:1801
+(anonymous) @ @reduxjs_toolkit_query_react.js?v=5a94df69:548
+handleSubmit @ WorkingHoursDateOverride.jsx:225
+executeDispatch @ react-dom_client.js?v=5a94df69:11736
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+processDispatchQueue @ react-dom_client.js?v=5a94df69:11772
+(anonymous) @ react-dom_client.js?v=5a94df69:12182
+batchedUpdates$1 @ react-dom_client.js?v=5a94df69:2628
+dispatchEventForPluginEventSystem @ react-dom_client.js?v=5a94df69:11877
+dispatchEvent @ react-dom_client.js?v=5a94df69:14792
+dispatchDiscreteEvent @ react-dom_client.js?v=5a94df69:14773
+<form>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+WorkingHoursDateOverride @ WorkingHoursDateOverride.jsx:358
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10874
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<WorkingHoursDateOverride>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+WorkingHoursList @ WorkingHoursList.jsx:1324
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10874
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<WorkingHoursList>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+App @ App.jsx:451
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10874
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performWorkOnRootViaSchedulerTask @ react-dom_client.js?v=5a94df69:11623
+performWorkUntilDeadline @ react-dom_client.js?v=5a94df69:36
+<App>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+(anonymous) @ main.jsx:12Understand this error
+WorkingHoursDateOverride.jsx:234 Error with date override operation: {status: 400, data: {…}}

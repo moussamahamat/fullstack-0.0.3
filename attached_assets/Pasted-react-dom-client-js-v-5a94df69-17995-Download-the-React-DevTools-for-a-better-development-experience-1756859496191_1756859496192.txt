@@ -1,0 +1,129 @@
+react-dom_client.js?v=5a94df69:17995 Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 0
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 0 doctors
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 0
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 0 doctors
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 0
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 0 doctors
+WorkingHoursList.jsx:546 === END DEBUG ===
+Sidebar.jsx:225 [Sidebar] role: nurse user: Object
+Sidebar.jsx:225 [Sidebar] role: nurse user: Object
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 0
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 0 doctors
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 0
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 0 doctors
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 0
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 0 doctors
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 2
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 1 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 2
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 1 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 2
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 1 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 2
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 1 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 2
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 1 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 2
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 1 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 3
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 2 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:538 Doctor Dr. Doctor Doctor: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 3
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 2 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:538 Doctor Dr. Doctor Doctor: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 3
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 2 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:538 Doctor Dr. Doctor Doctor: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 3
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 2 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:538 Doctor Dr. Doctor Doctor: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 3
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 2 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:538 Doctor Dr. Doctor Doctor: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===
+WorkingHoursList.jsx:414 Processing overrides: Array(0)
+WorkingHoursList.jsx:516 === WEEKLY VIEW DEBUG ===
+WorkingHoursList.jsx:517 processedTableData entries: 3
+WorkingHoursList.jsx:518 Overrides data: Array(0)
+WorkingHoursList.jsx:536 Generated weekly schedule for 2 doctors
+WorkingHoursList.jsx:538 Doctor Dr. John Smith: Array(7)
+WorkingHoursList.jsx:538 Doctor Dr. Doctor Doctor: Array(7)
+WorkingHoursList.jsx:546 === END DEBUG ===

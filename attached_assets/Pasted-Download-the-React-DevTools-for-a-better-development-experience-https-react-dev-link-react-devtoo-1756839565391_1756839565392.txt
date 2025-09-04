@@ -1,0 +1,57 @@
+Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+Sidebar.jsx:181 [Sidebar] role: admin user: {id: 1, email: 'admin@medicore.com', first_name: 'Admin', last_name: 'User', role: 'admin', …}
+Sidebar.jsx:181 [Sidebar] role: admin user: {id: 1, email: 'admin@medicore.com', first_name: 'Admin', last_name: 'User', role: 'admin', …}
+SecretaryCreate.jsx:334 Uncaught TypeError: closeModal is not a function
+    at SecretaryCreate.jsx:334:7
+    at executeDispatch (react-dom_client.js?v=5a94df69:11736:11)
+    at runWithFiberInDEV (react-dom_client.js?v=5a94df69:1485:72)
+    at processDispatchQueue (react-dom_client.js?v=5a94df69:11772:37)
+    at react-dom_client.js?v=5a94df69:12182:11
+    at batchedUpdates$1 (react-dom_client.js?v=5a94df69:2628:42)
+    at dispatchEventForPluginEventSystem (react-dom_client.js?v=5a94df69:11877:9)
+    at dispatchEvent (react-dom_client.js?v=5a94df69:14792:13)
+    at dispatchDiscreteEvent (react-dom_client.js?v=5a94df69:14773:62)
+(anonymous) @ SecretaryCreate.jsx:334
+executeDispatch @ react-dom_client.js?v=5a94df69:11736
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+processDispatchQueue @ react-dom_client.js?v=5a94df69:11772
+(anonymous) @ react-dom_client.js?v=5a94df69:12182
+batchedUpdates$1 @ react-dom_client.js?v=5a94df69:2628
+dispatchEventForPluginEventSystem @ react-dom_client.js?v=5a94df69:11877
+dispatchEvent @ react-dom_client.js?v=5a94df69:14792
+dispatchDiscreteEvent @ react-dom_client.js?v=5a94df69:14773
+<button>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+SecretaryCreate @ SecretaryCreate.jsx:360
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performSyncWorkOnRoot @ react-dom_client.js?v=5a94df69:11635
+flushSyncWorkAcrossRoots_impl @ react-dom_client.js?v=5a94df69:11536
+processRootScheduleInMicrotask @ react-dom_client.js?v=5a94df69:11558
+(anonymous) @ react-dom_client.js?v=5a94df69:11649
+<SecretaryCreate>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+App @ App.jsx:330
+react_stack_bottom_frame @ react-dom_client.js?v=5a94df69:17424
+renderWithHooksAgain @ react-dom_client.js?v=5a94df69:4281
+renderWithHooks @ react-dom_client.js?v=5a94df69:4217
+updateFunctionComponent @ react-dom_client.js?v=5a94df69:6619
+beginWork @ react-dom_client.js?v=5a94df69:7654
+runWithFiberInDEV @ react-dom_client.js?v=5a94df69:1485
+performUnitOfWork @ react-dom_client.js?v=5a94df69:10868
+workLoopSync @ react-dom_client.js?v=5a94df69:10728
+renderRootSync @ react-dom_client.js?v=5a94df69:10711
+performWorkOnRoot @ react-dom_client.js?v=5a94df69:10330
+performWorkOnRootViaSchedulerTask @ react-dom_client.js?v=5a94df69:11623
+performWorkUntilDeadline @ react-dom_client.js?v=5a94df69:36
+<App>
+exports.jsxDEV @ react_jsx-dev-runtime.js?v=5a94df69:250
+(anonymous) @ main.jsx:12Understand this error
